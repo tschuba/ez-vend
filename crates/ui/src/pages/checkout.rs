@@ -2194,7 +2194,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                             <Button
                                                 variant=ButtonVariant::Danger
                                                 on_click=Box::new(move || confirm_clear_form())
-                                                class="px-3 py-2 !bg-red-100 hover:!bg-red-200 !text-red-700".to_string()
+                                                class="px-3 py-2 min-h-[44px] min-w-[44px] touch-manipulation !bg-red-100 hover:!bg-red-200 !text-red-700".to_string()
                                                 aria_label={t!("checkout.confirm_cancel_confirm")()}
                                             >
                                                 {/* Trash icon */}
@@ -2526,7 +2526,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                     <Show when=move || is_direct_sale.get()>
                                         <button
                                             type="button"
-                                            class="inline-flex items-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                                             on:click=move |_| {
                                                 let next = match checkout_mode.get() {
                                                     CheckoutMode::PriceInput => CheckoutMode::ProductButtons,
@@ -2545,7 +2545,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                     <Show when=move || !is_direct_sale.get() || checkout_mode.get() == CheckoutMode::PriceInput>
                                         <button
                                             type="button"
-                                            class="inline-flex items-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                                             aria-label=move || {
                                                 if keyboard_visible.get() {
                                                     t!("checkout.keyboard_toggle_hide")()
@@ -2571,7 +2571,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                     <Show when=move || is_direct_sale.get() && checkout_mode.get() == CheckoutMode::ProductButtons>
                                         <button
                                             type="button"
-                                            class="inline-flex items-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                                             aria-label=move || {
                                                 if hide_product_group_titles.get() {
                                                     t!("checkout.group_titles_toggle_show")()
@@ -2607,7 +2607,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                     <Show when=move || !is_direct_sale.get()>
                                         <button
                                             type="button"
-                                            class="inline-flex items-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                            class="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-slate-700 shadow-sm backdrop-blur transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                                             aria-label=t!("checkout.rules_button_aria")()
                                             title=t!("checkout.rules_button_title")()
                                             on:click=move |_| {
