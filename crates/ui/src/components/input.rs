@@ -181,6 +181,12 @@ pub fn NumberInput(
     /// ARIA label for accessibility
     #[prop(optional)]
     aria_label: Option<String>,
+    /// Element id; also links the visible label to the input
+    #[prop(optional, into)]
+    id: Option<String>,
+    /// Form field name
+    #[prop(optional, into)]
+    name: Option<String>,
 ) -> impl IntoView {
     let disabled = disabled.unwrap_or(false);
     let required = required.unwrap_or(false);
@@ -206,12 +212,14 @@ pub fn NumberInput(
     view! {
         <div class="w-full">
             {label.map(|l| view! {
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label for=id.clone() class="block text-sm font-medium text-gray-700 mb-1">
                     {l}
                     {if required { " *" } else { "" }}
                 </label>
             })}
             <input
+                id=id
+                name=name
                 type="text"
                 inputmode="decimal"
                 class=input_classes

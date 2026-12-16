@@ -74,8 +74,8 @@ pub fn Button(
     #[prop(optional)]
     aria_pressed: Option<bool>,
     /// Title attribute for native browser tooltip
-    #[prop(optional)]
-    title: Option<String>,
+    #[prop(optional, into)]
+    title: MaybeProp<String>,
     /// Native button type attribute
     #[prop(optional)]
     button_type: Option<String>,
@@ -117,7 +117,7 @@ pub fn Button(
             disabled=move || disabled.get()
             form=form
             aria-label=aria_label
-            title=title
+            title=move || title.get()
             aria-pressed=aria_pressed.map(|p| if p { "true" } else { "false" })
             aria-disabled=move || if disabled.get() { Some("true") } else { None }
             on:click=move |_| {

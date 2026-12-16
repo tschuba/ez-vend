@@ -3,9 +3,14 @@
 use leptos::leptos_dom::helpers::{window_event_listener_untyped, WindowListenerHandle};
 use leptos::portal::Portal;
 use leptos::prelude::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use wasm_bindgen::JsCast;
 
 use crate::components::{Icon, LuX};
+use crate::t;
+
+static NEXT_MODAL_ID: AtomicUsize = AtomicUsize::new(0);
 
 /// Modal size variants
 #[allow(dead_code)]
@@ -62,6 +67,13 @@ pub fn Modal(
     children: Children,
 ) -> impl IntoView {
     let on_close_stored = StoredValue::new_local(on_close.clone());
+    // Unique per instance: several modals live in the DOM at once and a shared id
+    // made every dialog take its accessible name from the first title.
+    let title_id = format!(
+        "modal-title-{}",
+        NEXT_MODAL_ID.fetch_add(1, Ordering::Relaxed)
+    );
+    let close_label = t!("components.modal.close");
     let title_stored = StoredValue::new_local(title);
     let has_header_actions = header_actions.is_some();
     let has_title = title_stored.get_value().is_some();
@@ -115,7 +127,7 @@ pub fn Modal(
             } else {
                 "hidden"
             }
-            aria-labelledby="modal-title"
+            aria-labelledby=has_title.then(|| title_id.clone())
             role="dialog"
             aria-modal=move || show.get().to_string()
         >
@@ -139,7 +151,7 @@ pub fn Modal(
                         <div class="flex items-center justify-between p-4 border-b border-gray-200">
                             {has_title.then(|| view! {
                                 <h3
-                                    id="modal-title"
+                                    id=title_id.clone()
                                     class="text-lg font-semibold text-gray-900"
                                 >
                                     {move || {
@@ -157,7 +169,7 @@ pub fn Modal(
                                         type="button"
                                         class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
                                         on:click=close_button_click
-                                        aria-label="Close modal"
+                                        aria-label=close_label
                                     >
                                         <Icon icon=LuX class="w-6 h-6" />
                                     </button>

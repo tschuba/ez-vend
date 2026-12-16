@@ -444,6 +444,8 @@ pub fn BoothListPage() -> impl IntoView {
                                 <div class="max-w-md flex-1">
                                     <input
                                         type="search"
+                                        id="booth-search"
+                                        name="booth_search"
                                         class="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         placeholder=t!("common.search_placeholder")()
                                         aria-label=t!("common.search_placeholder")()
@@ -618,7 +620,7 @@ pub fn BoothListPage() -> impl IntoView {
                                         })
                                         variant=ButtonVariant::Secondary
                                     >
-                                        {t!("common.cancel")()}
+                                        {t!("common.cancel")}
                                     </Button>
                                     <Show when=move || create_step.get() == 1>
                                         <Button
@@ -626,7 +628,7 @@ pub fn BoothListPage() -> impl IntoView {
                                             button_type="submit".to_string()
                                             form="create-booth-form".to_string()
                                         >
-                                            {t!("booth.save_button")()}
+                                            {t!("booth.save_button")}
                                         </Button>
                                     </Show>
                                 </div>
