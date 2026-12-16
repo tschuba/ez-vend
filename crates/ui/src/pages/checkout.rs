@@ -2174,6 +2174,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                             >
                                                 <span class="inline-flex flex-nowrap items-center justify-center gap-4">
                                                 <Icon icon=LuWallet class="w-8 h-8" />
+                                                    <span class="sr-only">{move || t!("checkout.finish_sale_aria")()}</span>
                                                     <span class="text-2xl font-semibold whitespace-nowrap">{move || {
                                                         let locale = use_locale().get();
                                                         format_currency(form_data.get().total(), locale)
@@ -3048,22 +3049,24 @@ pub fn CheckoutPage() -> impl IntoView {
                             {move || cart_card_view()}
                         </Show>
                         <Card>
-                            <div class="flex flex-wrap gap-3">
-                                <div class="min-w-44 flex-[2] rounded-lg bg-blue-50 p-4">
+                            <div class="@container">
+                            <div class="grid grid-cols-2 gap-3 @sm:grid-cols-[minmax(max-content,2fr)_minmax(min-content,1fr)_minmax(min-content,1fr)]">
+                                <div class="col-span-2 @sm:col-span-1 rounded-lg bg-blue-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.sales")}</p>
-                                    <p class="text-2xl font-bold text-blue-600">{move || {
+                                    <p class="whitespace-nowrap text-2xl @sm:text-xl @lg:text-2xl font-bold text-blue-600">{move || {
                                         let locale = use_locale().get();
                                         format_currency(running_totals.get().0, locale)
                                     }}</p>
                                 </div>
-                                <div class="min-w-36 flex-1 rounded-lg bg-green-50 p-4">
+                                <div class="rounded-lg bg-green-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.items")}</p>
-                                    <p class="text-2xl font-bold text-green-600">{move || running_totals.get().1.to_string()}</p>
+                                    <p class="text-2xl @sm:text-xl @lg:text-2xl font-bold text-green-600">{move || running_totals.get().1.to_string()}</p>
                                 </div>
-                                <div class="min-w-36 flex-1 rounded-lg bg-orange-50 p-4">
+                                <div class="rounded-lg bg-orange-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.checkouts")}</p>
-                                    <p class="text-2xl font-bold text-orange-600">{move || running_totals.get().2.to_string()}</p>
+                                    <p class="text-2xl @sm:text-xl @lg:text-2xl font-bold text-orange-600">{move || running_totals.get().2.to_string()}</p>
                                 </div>
+                            </div>
                             </div>
                         </Card>
 

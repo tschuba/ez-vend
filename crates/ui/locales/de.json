@@ -411,6 +411,7 @@
     "keyboard_toggle_hide": "Tastatur ausblenden",
     "group_titles_toggle_show": "Produktgruppen-Titel anzeigen",
     "group_titles_toggle_hide": "Produktgruppen-Titel ausblenden",
+    "finish_sale_aria": "Abschließen",
     "rules_button_aria": "Aktive Kassenregeln anzeigen",
     "over_stock": "{count} über Bestand",
     "rules_button_title": "Aktive Validierungsregeln anzeigen",
