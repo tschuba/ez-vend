@@ -73,9 +73,11 @@ Telefon-Breiten sind noch nicht im Fokus (siehe unten).
 - [ ] Bericht: Summen-Kacheln stehen zweispaltig statt einspaltig gestapelt.
 - [ ] Bericht, Fremdverkauf: Verkäufertabelle scrollt bei sehr langen IDs seitlich, die Seite selbst bleibt innerhalb der Breite.
 - [ ] Bericht: Seitenumschaltung unter der Tabelle erscheint nur bei mehr als einer Seite; die Umschaltung bricht auf schmalen Geräten sauber um.
+- [ ] Direktverkauf, Checkout und Produkte-Tab: Produktkacheln stehen unter 420 px Breite zweispaltig, lange Namen (z. B. „Apfelschorle“, „Käsekuchen mit Sahne“) werden vollständig angezeigt.
+- [ ] Bearbeiten-Seite: Direktverkauf/Fremdverkauf-Schalter mindestens 44 px hoch.
 - [ ] Safari iOS: dieselben Punkte (Container-Queries ab Safari 16).
 
 ## Bewusst noch offen (Telefon)
 
-Weitere Telefon-Details sind noch nicht geprüft (z. B. Produktkacheln im
-Direktverkauf, Bearbeiten-Seite, Einstellungen).
+Nicht geprüft: Einstellungen und Bearbeiten-Seite jenseits der Schalter
+(Eingabefelder sind 42 px hoch, Links im Footer klein).
