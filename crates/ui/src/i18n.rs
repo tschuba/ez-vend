@@ -174,6 +174,17 @@ pub fn translate_with_params(key: &str, params: HashMap<&str, String>) -> String
     translations.with(|t| t.format(key, &params))
 }
 
+/// Format a translation with a translations handle captured earlier. Use this
+/// after an `await`, where the reactive owner (and its context) is gone and
+/// `translate_with_params` would fall back to German.
+pub fn format_with(
+    translations: Memo<Translations>,
+    key: &str,
+    params: HashMap<&str, String>,
+) -> String {
+    translations.with_untracked(|t| t.format(key, &params))
+}
+
 const LOCALE_STORAGE_KEY: &str = "ez_vend_locale";
 
 /// Save locale to localStorage

@@ -14,7 +14,7 @@ use crate::formatting::{
     decimal_separator, format_currency, is_allowed_amount_key, parse_decimal_input,
     sanitize_amount_input, DecimalInputParseError,
 };
-use crate::i18n::{translate_with_params, use_locale, Locale};
+use crate::i18n::{format_with, translate_with_params, use_locale, use_translations, Locale};
 use crate::selected_booth_context;
 use crate::state::use_app_state;
 use crate::t;
@@ -1047,6 +1047,9 @@ pub fn CheckoutPage() -> impl IntoView {
         });
     }
 
+    // Captured up front so async tasks can translate after an await.
+    let translations = use_translations();
+
     // Input references for focus management
     let vendor_input_ref: NodeRef<html::Input> = NodeRef::new();
     let amount_input_ref: NodeRef<html::Input> = NodeRef::new();
@@ -1260,7 +1263,8 @@ pub fn CheckoutPage() -> impl IntoView {
                             let warning_key = (warning_booth_id.clone(), diagnostics.len());
                             let already_shown = last_partial_recovery_warning.get_untracked();
                             if already_shown != Some(warning_key.clone()) {
-                                let message = translate_with_params(
+                                let message = format_with(
+                                    translations,
                                     "checkout.recovery.partial_data_warning",
                                     HashMap::from([("count", diagnostics.len().to_string())]),
                                 );
@@ -1283,7 +1287,8 @@ pub fn CheckoutPage() -> impl IntoView {
                             purchase_id: None,
                             details: vec![format!("booth_id={booth_id}")],
                         });
-                        let error_msg = translate_with_params(
+                        let error_msg = format_with(
+                            translations,
                             "checkout.errors.load_purchases_failed",
                             HashMap::from([("error", format_error_message(&e))]),
                         );
@@ -1817,6 +1822,11 @@ pub fn CheckoutPage() -> impl IntoView {
             let vendor_input_ref_clone = vendor_input_ref_for_add.clone();
             let amount_input_ref_clone = amount_input_ref_for_add.clone();
             let log_error = log_error_for_submit.clone();
+            // Resolve reactive values before the await: after it the task runs
+            // outside the reactive owner (no translations context, no tracking).
+            let success_message = t!("checkout.success")();
+            let draft_save_failed_message = t!("checkout.draft_save_failed")();
+            let selected_booth_id = selected_booth.get_untracked().map(|b| b.id.as_str());
             is_submitting.set(true);
             spawn_local(async move {
                 // Collect unique vendor IDs from all items
@@ -1856,7 +1866,8 @@ pub fn CheckoutPage() -> impl IntoView {
                                 purchase_id: None,
                                 details: vec![format!("booth_id={}", booth_id_clone)],
                             });
-                            let error_msg = translate_with_params(
+                            let error_msg = format_with(
+                                translations,
                                 "checkout.errors.vendor_create_failed",
                                 HashMap::from([("error", format_error_message(&e))]),
                             );
@@ -1877,25 +1888,24 @@ pub fn CheckoutPage() -> impl IntoView {
                         set_current_page.set(0);
 
                         // Clear input fields explicitly and focus vendor input for next checkout
-                        if let Some(vendor_input) = vendor_input_ref_clone.get() {
+                        if let Some(vendor_input) = vendor_input_ref_clone.get_untracked() {
                             let _ = vendor_input.set_value("");
                             let _ = vendor_input.focus();
                             let _ = vendor_input.select();
                         }
-                        if let Some(amount_input) = amount_input_ref_clone.get() {
+                        if let Some(amount_input) = amount_input_ref_clone.get_untracked() {
                             let _ = amount_input.set_value("");
                         }
 
-                        toast.success(&t!("checkout.success")());
+                        toast.success(&success_message);
                         let empty_form = CheckoutFormData::default();
                         set_form_data.set(empty_form.clone());
-                        let booth_id = selected_booth.get().map(|b| b.id.as_str());
-                        if let Err(err) = persist_checkout_items(booth_id, &[]) {
+                        if let Err(err) = persist_checkout_items(selected_booth_id.clone(), &[]) {
                             error!(
                                 "Failed to clear checkout draft after purchase save: {}",
                                 err
                             );
-                            toast.error(&t!("checkout.draft_save_failed")());
+                            toast.error(&draft_save_failed_message);
                             play_checkout_error_sound_if_enabled(
                                 error_sound_enabled,
                                 last_error_sound_at,
@@ -1913,7 +1923,8 @@ pub fn CheckoutPage() -> impl IntoView {
                             purchase_id: Some(purchase_clone.id.as_str()),
                             details: vec![format!("booth_id={}", purchase_clone.booth_id)],
                         });
-                        let error_msg = translate_with_params(
+                        let error_msg = format_with(
+                            translations,
                             "checkout.errors.save_purchase_failed",
                             HashMap::from([("error", format_error_message(&e))]),
                         );
@@ -2041,7 +2052,10 @@ pub fn CheckoutPage() -> impl IntoView {
                             // Toggle reload signal to force purchase list refresh
                             set_reload_toggle.update(|v| *v = !*v);
                             info!("Toggled reload signal to refresh purchase list");
-                            toast.success(&t!("checkout.delete_modal.success")());
+                            toast.success(
+                                &translations
+                                    .with_untracked(|t| t.get("checkout.delete_modal.success")),
+                            );
                         }
                         Err(e) => {
                             error!("Failed to delete purchase_id {:?}: {:?}", purchase_id, e);
@@ -2060,7 +2074,8 @@ pub fn CheckoutPage() -> impl IntoView {
                             set_pending_deletion.set(PendingDeletion::default());
                             set_delete_confirmation_input.set(String::new());
 
-                            let error_msg = translate_with_params(
+                            let error_msg = format_with(
+                                translations,
                                 "checkout.errors.delete_purchase_failed",
                                 HashMap::from([("error", format_error_message(&e))]),
                             );

@@ -4,6 +4,9 @@ use crate::components::pagination_prefs::PAGE_SIZE_OPTIONS;
 use crate::components::{Icon, LuChevronLeft, LuChevronRight, LuChevronsLeft, LuChevronsRight};
 use crate::t;
 use leptos::prelude::*;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+static NEXT_PAGE_SIZE_SELECT_ID: AtomicUsize = AtomicUsize::new(0);
 
 /// Compute total number of pages
 pub fn compute_total_pages(total_items: usize, page_size: usize) -> usize {
@@ -44,6 +47,11 @@ pub fn Pagination(
     #[prop(default = true)]
     show_page_size_selector: bool,
 ) -> impl IntoView {
+    // The pagination renders above and below tables, so ids must be per instance.
+    let page_size_select_id = format!(
+        "page-size-select-{}",
+        NEXT_PAGE_SIZE_SELECT_ID.fetch_add(1, Ordering::Relaxed)
+    );
     let total_pages = Memo::new(move |_| compute_total_pages(total_items.get(), page_size.get()));
 
     view! {
@@ -51,11 +59,11 @@ pub fn Pagination(
             {/* Page size selector (if enabled) */}
             <Show when=move || show_page_size_selector>
                 <div class="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
-                    <label for="page-size-select" class="text-gray-600">
+                    <label for=page_size_select_id.clone() class="text-gray-600">
                         {move || t!(format!("{}.per_page_label", translation_prefix).as_str())()}
                     </label>
                     <select
-                        id="page-size-select"
+                        id=page_size_select_id.clone()
                         class="px-2 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                         on:change=move |ev| {
                             let value = event_target_value(&ev);

@@ -166,21 +166,21 @@ pub fn BoothEditPage() -> impl IntoView {
                                         button_type="submit".to_string()
                                         form="edit-booth-form".to_string()
                                         class="min-h-11 min-w-11".to_string()
-                                        title=t!("booth.save_button")()
+                                        title=Signal::derive(move || t!("booth.save_button")())
                                         aria_label=t!("booth.save_button")()
                                     >
                                         <Icon icon=LuSave class="h-5 w-5 sm:mr-2" />
-                                        <span class="hidden sm:inline">{t!("booth.save_button")()}</span>
+                                        <span class="hidden sm:inline">{move || t!("booth.save_button")()}</span>
                                     </Button>
                                     <Button
                                         variant=ButtonVariant::Secondary
                                         on_click=Box::new(go_to_report)
                                         class="min-h-11 min-w-11".to_string()
-                                        title=t!("common.cancel")()
+                                        title=Signal::derive(move || t!("common.cancel")())
                                         aria_label=t!("common.cancel")()
                                     >
                                         <Icon icon=LuX class="h-5 w-5 sm:mr-2" />
-                                        <span class="hidden sm:inline">{t!("common.cancel")()}</span>
+                                        <span class="hidden sm:inline">{move || t!("common.cancel")()}</span>
                                     </Button>
                                 </div>
                             </div>
