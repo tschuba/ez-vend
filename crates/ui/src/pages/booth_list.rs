@@ -207,6 +207,8 @@ pub fn BoothListPage() -> impl IntoView {
     });
 
     let handle_create_booth = {
+        // Translations context is lost after an await; resolve it up front.
+        let translations = crate::i18n::use_translations();
         move |data: BoothFormData| {
             let state_result = app_state.get();
             let locale = use_locale().get();
@@ -228,7 +230,9 @@ pub fn BoothListPage() -> impl IntoView {
                                                 selected_booth.set(Some(booth.clone()));
                                             }
                                             toast.success(
-                                                &t!("booth.success.created_and_selected")()
+                                                &translations
+                                                    .get_untracked()
+                                                    .get("booth.success.created_and_selected")
                                                     .replace("{description}", &booth.description),
                                             );
                                             if is_direct_sale {
@@ -241,7 +245,9 @@ pub fn BoothListPage() -> impl IntoView {
                                             set_switch_target_booth.set(Some(booth.clone()));
                                             set_show_switch_modal.set(true);
                                             toast.success(
-                                                &t!("booth.success.created")()
+                                                &translations
+                                                    .get_untracked()
+                                                    .get("booth.success.created")
                                                     .replace("{description}", &booth.description),
                                             );
                                         }
@@ -250,7 +256,11 @@ pub fn BoothListPage() -> impl IntoView {
                                         set_booths.set(loaded_booths);
                                     }
                                     Err(_) => {
-                                        toast.error(&t!("booth.errors.load_failed")());
+                                        toast.error(
+                                            &translations
+                                                .get_untracked()
+                                                .get("booth.errors.load_failed"),
+                                        );
                                     }
                                 }
 
