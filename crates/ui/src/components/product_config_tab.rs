@@ -641,7 +641,7 @@ pub fn ProductConfigTab(
                 if products.get().is_empty() && groups.get().is_empty() {
                     view! {
                         <p class="text-center text-sm text-gray-500 py-4">
-                            {t!("product.no_products_hint")()}
+                            {move || t!("product.no_products_hint")()}
                         </p>
                     }.into_any()
                 } else {
@@ -723,7 +723,7 @@ pub fn ProductConfigTab(
                                 <button
                                     type="button"
                                     class="flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    aria-label=t!("product.move_group_up")()
+                                    aria-label=move || t!("product.move_group_up")()
                                     disabled=move || is_first.get()
                                     on:click=move |e| {
                                         e.stop_propagation();
@@ -733,7 +733,7 @@ pub fn ProductConfigTab(
                                 <button
                                     type="button"
                                     class="flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-500 hover:text-gray-900 disabled:opacity-30 disabled:cursor-not-allowed"
-                                    aria-label=t!("product.move_group_down")()
+                                    aria-label=move || t!("product.move_group_down")()
                                     disabled=move || is_last.get()
                                     on:click=move |e| {
                                         e.stop_propagation();
@@ -850,7 +850,7 @@ pub fn ProductConfigTab(
                                     // means "append to this group" (never a drag source).
                                     <button
                                         type="button"
-                                        aria-label=t!("product.add_product")()
+                                        aria-label=move || t!("product.add_product")()
                                         data-sort-index=move || product_count().to_string()
                                         data-sort-group=group_id_str.clone()
                                         data-sort-scope="product"
@@ -877,7 +877,7 @@ pub fn ProductConfigTab(
                     type="button"
                     class="flex min-h-[44px] items-center text-sm font-medium text-blue-600 hover:text-blue-800"
                     on:click=move |_| open_new_group()
-                >"+ "{t!("product.add_group")()}</button>
+                >"+ "{move || t!("product.add_group")()}</button>
             </div>
 
             // ── Group modal ────────────────────────────────────────────────────
@@ -895,7 +895,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         disabled=true
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-gray-400 cursor-not-allowed"
-                                    >{t!("common.delete")()}</button>
+                                    >{move || t!("common.delete")()}</button>
                                 }.into_any()
                             } else if group_delete_armed.get() {
                                 view! {
@@ -903,7 +903,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-700"
                                         on:click=move |_| delete_group(group_id)
-                                    >{t!("product.group_delete_confirm")()}</button>
+                                    >{move || t!("product.group_delete_confirm")()}</button>
                                 }.into_any()
                             } else {
                                 view! {
@@ -911,7 +911,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-red-600 hover:bg-red-50"
                                         on:click=move |_| group_delete_armed.set(true)
-                                    >{t!("common.delete")()}</button>
+                                    >{move || t!("common.delete")()}</button>
                                 }.into_any()
                             }
                         })}
@@ -919,22 +919,26 @@ pub fn ProductConfigTab(
                             type="button"
                             class="px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-gray-600 hover:bg-gray-200"
                             on:click=move |_| close_group_modal()
-                        >{t!("common.cancel")()}</button>
+                        >{move || t!("common.cancel")()}</button>
                         <button
                             type="button"
                             class="px-3 py-2 min-h-[44px] rounded-md bg-blue-600 text-sm font-medium text-white hover:bg-blue-700"
                             on:click=move |_| save_group()
-                        >{t!("common.save")()}</button>
+                        >{move || t!("common.save")()}</button>
                     </div>
                 }.into_any()
             >
                 <div class="space-y-3">
-                    <Input
-                        value=group_name
-                        label=t!("product.group_name_label")()
-                        placeholder=t!("product.group_name_placeholder")()
-                        aria_label=t!("product.group_name_label")()
-                    />
+                    {move || view! {
+                        <Input
+                            value=group_name
+                            id="group-modal-name"
+                            name="group_name"
+                            label=t!("product.group_name_label")()
+                            placeholder=t!("product.group_name_placeholder")()
+                            aria_label=t!("product.group_name_label")()
+                        />
+                    }}
                     <div class="flex flex-wrap items-center gap-2">
                         <EmojiPicker value=group_emoji />
                         <div class="flex gap-1 flex-wrap">
@@ -944,7 +948,7 @@ pub fn ProductConfigTab(
                                     <button
                                         type="button"
                                         class=cls
-                                        aria-label=t!("product.group_color_label")()
+                                        aria-label=move || t!("product.group_color_label")()
                                         on:click=move |_| group_color.set(c)
                                     />
                                 }
@@ -952,7 +956,7 @@ pub fn ProductConfigTab(
                         </div>
                     </div>
                     <Show when=group_delete_blocked>
-                        <p class="text-sm text-gray-500">{t!("product.group_has_products")()}</p>
+                        <p class="text-sm text-gray-500">{move || t!("product.group_has_products")()}</p>
                     </Show>
                 </div>
             </Modal>
@@ -972,7 +976,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         disabled=true
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-gray-400 cursor-not-allowed"
-                                    >{t!("common.delete")()}</button>
+                                    >{move || t!("common.delete")()}</button>
                                 }.into_any()
                             } else if product_delete_armed.get() {
                                 view! {
@@ -980,7 +984,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-red-600 text-sm font-medium text-white hover:bg-red-700"
                                         on:click=move |_| delete_product(product_id)
-                                    >{t!("product.product_delete_confirm")()}</button>
+                                    >{move || t!("product.product_delete_confirm")()}</button>
                                 }.into_any()
                             } else {
                                 view! {
@@ -988,7 +992,7 @@ pub fn ProductConfigTab(
                                         type="button"
                                         class="mr-auto px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-red-600 hover:bg-red-50"
                                         on:click=move |_| product_delete_armed.set(true)
-                                    >{t!("common.delete")()}</button>
+                                    >{move || t!("common.delete")()}</button>
                                 }.into_any()
                             }
                         })}
@@ -996,36 +1000,44 @@ pub fn ProductConfigTab(
                             type="button"
                             class="px-3 py-2 min-h-[44px] rounded-md bg-gray-100 text-sm text-gray-600 hover:bg-gray-200"
                             on:click=move |_| close_product_modal()
-                        >{t!("common.cancel")()}</button>
+                        >{move || t!("common.cancel")()}</button>
                         <button
                             type="button"
                             class="px-3 py-2 min-h-[44px] rounded-md bg-blue-600 text-sm font-medium text-white hover:bg-blue-700"
                             on:click=move |_| save_product()
-                        >{t!("common.save")()}</button>
+                        >{move || t!("common.save")()}</button>
                     </div>
                 }.into_any()
             >
                 <div class="space-y-3">
-                    <Input
-                        value=product_name
-                        label=t!("product.product_name_label")()
-                        placeholder=t!("product.product_name_placeholder")()
-                        aria_label=t!("product.product_name_label")()
-                    />
-                    <div class="grid grid-cols-2 gap-3">
-                        <NumberInput
-                            value=product_price
-                            label=t!("product.product_price_label")()
-                            placeholder=t!("common.placeholders.decimal_zero")()
+                    {move || view! {
+                        <Input
+                            value=product_name
+                            id="product-modal-name"
+                            name="product_name"
+                            label=t!("product.product_name_label")()
+                            placeholder=t!("product.product_name_placeholder")()
+                            aria_label=t!("product.product_name_label")()
                         />
-                        <NumberInput
-                            value=product_stock
-                            label=t!("product.product_stock_label")()
-                            placeholder=t!("product.product_stock_placeholder")()
-                        />
-                    </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <NumberInput
+                                value=product_price
+                                id="product-modal-price"
+                                name="product_price"
+                                label=t!("product.product_price_label")()
+                                placeholder=t!("common.placeholders.decimal_zero")()
+                            />
+                            <NumberInput
+                                value=product_stock
+                                id="product-modal-stock"
+                                name="product_stock"
+                                label=t!("product.product_stock_label")()
+                                placeholder=t!("product.product_stock_placeholder")()
+                            />
+                        </div>
+                    }}
                     <Show when=product_delete_blocked>
-                        <p class="text-sm text-gray-500">{t!("product.locked_hint")()}</p>
+                        <p class="text-sm text-gray-500">{move || t!("product.locked_hint")()}</p>
                     </Show>
                 </div>
             </Modal>
