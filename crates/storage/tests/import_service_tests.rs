@@ -1296,7 +1296,8 @@ async fn case_2a_skip_does_not_update_metadata_but_imports_subordinate_records()
     let local_booth = create_test_booth("Winter Market 2026");
     booth_repo.save(&local_booth).await.unwrap();
     let mut incoming_booth = cross_device_booth(&local_booth);
-    incoming_booth.description = "SHOULD NOT APPEAR".to_string();
+    // description + date form the match key, so change a non-key field instead
+    incoming_booth.fees.participation_fee = dec!(99.00);
     incoming_booth.updated_at = Utc::now();
     let incoming_vendor = create_test_vendor(&incoming_booth, "V99");
     let incoming_purchase = create_test_purchase(&incoming_booth, &incoming_vendor.vendor_id);
@@ -1323,7 +1324,7 @@ async fn case_2a_skip_does_not_update_metadata_but_imports_subordinate_records()
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(saved_booth.description, "Winter Market 2026");
+    assert_eq!(saved_booth.fees.participation_fee, dec!(10.00));
     assert_eq!(
         vendor_repo
             .find_by_booth(&local_booth.id)
