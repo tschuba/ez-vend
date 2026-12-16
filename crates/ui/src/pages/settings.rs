@@ -9,6 +9,7 @@ use wasm_bindgen::JsValue;
 
 use crate::components::*;
 use crate::error_logging::{recent_error_cutoff, stack_trace, use_error_logger, ErrorLogDraft};
+use crate::i18n::use_translations;
 use crate::selected_booth_context::use_selected_booth;
 use crate::settings_support::{
     build_error_log_print_html, diagnostics_export_filename, diagnostics_last_backup_label,
@@ -79,6 +80,10 @@ fn settings_tab_index_from_location() -> usize {
 pub fn SettingsPage() -> impl IntoView {
     let app_state = use_app_state();
     let toast = use_toast();
+    // Async tasks run outside the reactive owner after an await, so they use this
+    // handle instead of `t!` (which would fall back to German).
+    let translations = use_translations();
+    let tr = move |key: &str| translations.with_untracked(|t| t.get(key));
     let log_error = use_error_logger();
     let selected_booth = use_selected_booth();
     let device_info = current_device_info();
@@ -154,7 +159,7 @@ pub fn SettingsPage() -> impl IntoView {
 
                     match result {
                         Ok(diagnostics) => set_storage_diagnostics.set(Some(diagnostics)),
-                        Err(error) => toast.error(format!("{}: {error}", t!("common.error")())),
+                        Err(error) => toast.error(format!("{}: {error}", tr("common.error"))),
                     }
                 });
             }
@@ -180,7 +185,7 @@ pub fn SettingsPage() -> impl IntoView {
                     match result {
                         Ok(events) => set_archive_audit_events.set(events),
                         Err(error) => {
-                            toast.error(format!("{}: {error}", t!("common.error")()));
+                            toast.error(format!("{}: {error}", tr("common.error")));
                         }
                     }
                 });
@@ -213,7 +218,7 @@ pub fn SettingsPage() -> impl IntoView {
                             set_recent_error_count.set(count);
                         }
                         (Err(error), _) | (_, Err(error)) => {
-                            toast.error(format!("{}: {error}", t!("common.error")()));
+                            toast.error(format!("{}: {error}", tr("common.error")));
                         }
                     }
                 });
@@ -300,10 +305,10 @@ pub fn SettingsPage() -> impl IntoView {
                     Ok(status) => {
                         let issue_count = integrity_issue_count(&status);
                         if issue_count == 0 {
-                            toast.success(t!("settings.integrity_status_healthy")());
+                            toast.success(tr("settings.integrity_status_healthy"));
                         } else {
                             toast.error(
-                                t!("settings.integrity_status_issues_found")()
+                                tr("settings.integrity_status_issues_found")
                                     .replace("{count}", &issue_count.to_string()),
                             );
                         }
@@ -311,7 +316,7 @@ pub fn SettingsPage() -> impl IntoView {
                     }
                     Err(error) => {
                         toast.error(
-                            t!("settings.integrity_check_failed")().replace("{error}", &error),
+                            tr("settings.integrity_check_failed").replace("{error}", &error),
                         );
                     }
                 }
@@ -372,7 +377,7 @@ pub fn SettingsPage() -> impl IntoView {
                         set_recent_error_count.set(count);
                     }
                     (Err(error), _) | (_, Err(error)) => {
-                        toast.error(format!("{}: {error}", t!("common.error")()));
+                        toast.error(format!("{}: {error}", tr("common.error")));
                     }
                 }
             });
@@ -410,7 +415,7 @@ pub fn SettingsPage() -> impl IntoView {
 
                 match result {
                     Ok(()) => {
-                        toast.success(t!("settings.error_log_clear_success")());
+                        toast.success(tr("settings.error_log_clear_success"));
                         set_error_log_entries.set(Vec::new());
                         set_recent_error_count.set(0);
                         set_expanded_error_ids.set(Vec::new());
@@ -428,7 +433,7 @@ pub fn SettingsPage() -> impl IntoView {
                             details: Vec::new(),
                         });
                         toast.error(
-                            t!("settings.error_log_clear_failed")().replace("{error}", &error),
+                            tr("settings.error_log_clear_failed").replace("{error}", &error),
                         );
                     }
                 }
@@ -540,7 +545,7 @@ pub fn SettingsPage() -> impl IntoView {
                 set_is_exporting_diagnostics.set(false);
 
                 match result {
-                    Ok(()) => toast.success(t!("settings.error_log_export_success")()),
+                    Ok(()) => toast.success(tr("settings.error_log_export_success")),
                     Err(error) => {
                         log_error(ErrorLogDraft {
                             error_type: "diagnostics_export_failed".to_string(),
@@ -553,7 +558,7 @@ pub fn SettingsPage() -> impl IntoView {
                             details: Vec::new(),
                         });
                         toast.error(
-                            t!("settings.error_log_export_failed")().replace("{error}", &error),
+                            tr("settings.error_log_export_failed").replace("{error}", &error),
                         );
                     }
                 }
@@ -567,9 +572,10 @@ pub fn SettingsPage() -> impl IntoView {
             let text = format_error_log_text(&error_log_entries.get_untracked());
             spawn_local(async move {
                 match copy_text_to_clipboard(&text).await {
-                    Ok(()) => toast.success(t!("settings.error_log_copy_success")()),
-                    Err(error) => toast
-                        .error(t!("settings.error_log_copy_failed")().replace("{error}", &error)),
+                    Ok(()) => toast.success(tr("settings.error_log_copy_success")),
+                    Err(error) => {
+                        toast.error(tr("settings.error_log_copy_failed").replace("{error}", &error))
+                    }
                 }
             });
         }
