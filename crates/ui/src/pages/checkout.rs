@@ -2671,7 +2671,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                                                                         <div class="relative">
                                                                                         <button
                                                                                             type="button"
-                                                                                            class=format!("relative overflow-hidden border-l-4 {btn_class} bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-[44px] font-medium text-sm text-gray-800 hover:bg-gray-50 active:scale-95 active:opacity-75 transition-all duration-75 flex flex-col items-center justify-center select-none w-full touch-manipulation")
+                                                                                            class=format!("relative overflow-hidden border-l-4 {btn_class} bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-[44px] font-medium text-sm text-gray-800 hover:bg-gray-50 active:scale-95 active:opacity-75 transition-all duration-75 flex flex-col items-center justify-center text-center break-words select-none w-full touch-manipulation")
                                                                                             on:contextmenu=move |e| e.prevent_default()
                                                                                             on:click=move |_| {
                                                                                                 if long_press_fired.get_untracked() {

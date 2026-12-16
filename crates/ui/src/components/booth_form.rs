@@ -893,7 +893,7 @@ pub fn BoothForm(
                                                     disabled=booth_type_locked
                                                     class=move || {
                                                         let active = booth_type.get() == BoothType::DirectSale;
-                                                        let base = "px-4 py-2 text-sm font-medium transition-colors focus:outline-none";
+                                                        let base = "px-4 py-2 min-h-[44px] text-sm font-medium transition-colors focus:outline-none";
                                                         if booth_type_locked {
                                                             format!("{base} cursor-not-allowed opacity-50 {}", if active { "bg-blue-600 text-white" } else { "text-gray-700" })
                                                         } else if active {
@@ -915,7 +915,7 @@ pub fn BoothForm(
                                                     disabled=booth_type_locked
                                                     class=move || {
                                                         let active = booth_type.get() == BoothType::ThirdPartySale;
-                                                        let base = "px-4 py-2 text-sm font-medium transition-colors focus:outline-none border-l border-gray-300";
+                                                        let base = "px-4 py-2 min-h-[44px] text-sm font-medium transition-colors focus:outline-none border-l border-gray-300";
                                                         if booth_type_locked {
                                                             format!("{base} cursor-not-allowed opacity-50 {}", if active { "bg-blue-600 text-white" } else { "text-gray-700" })
                                                         } else if active {

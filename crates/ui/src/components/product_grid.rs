@@ -2,7 +2,7 @@ use domain::models::TailwindColor;
 
 /// Product tile grid shared by the checkout and the config tab. Tiles wrap
 /// natively; the last row may be incomplete.
-pub const PRODUCT_GRID_CLASS: &str = "grid grid-cols-3 gap-2";
+pub const PRODUCT_GRID_CLASS: &str = "grid grid-cols-2 gap-2 min-[420px]:grid-cols-3";
 
 /// Left accent border color for a product tile, taken from its group color.
 pub fn color_accent_class(c: TailwindColor) -> &'static str {

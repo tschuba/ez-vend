@@ -214,7 +214,7 @@ fn color_picker_button_class(c: TailwindColor, selected: TailwindColor) -> Strin
     format!("w-9 h-9 rounded-full {bg}{ring} cursor-pointer")
 }
 
-const TILE_BASE: &str = "relative border-l-4 bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-[64px] text-sm text-gray-800 flex flex-col items-center justify-center text-center select-none w-full touch-manipulation cursor-grab [-webkit-touch-callout:none]";
+const TILE_BASE: &str = "relative border-l-4 bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-[64px] text-sm text-gray-800 break-words flex flex-col items-center justify-center text-center select-none w-full touch-manipulation cursor-grab [-webkit-touch-callout:none]";
 const ADD_TILE_BASE: &str = "w-full min-h-[64px] rounded-lg border-2 border-dashed border-gray-300 text-2xl leading-none text-gray-400 hover:bg-gray-100 flex items-center justify-center select-none touch-manipulation";
 
 /// Groups and products for a booth that does not exist yet (create flow).
