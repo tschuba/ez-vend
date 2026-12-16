@@ -2,7 +2,7 @@
 #![allow(clippy::needless_borrows_for_generic_args)]
 
 use crate::components::{Icon, LuCopy, LuX};
-use crate::{t, utils::copy_text_to_clipboard};
+use crate::{i18n::use_translator, t, utils::copy_text_to_clipboard};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use std::time::Duration;
@@ -199,6 +199,9 @@ fn ToastItem(toast: Toast, on_dismiss: impl Fn() + 'static) -> impl IntoView {
     let icon = toast.toast_type.icon();
 
     let is_error = toast.toast_type == ToastType::Error;
+    // Captured here: the click task below runs after an await, outside the owner.
+    let tr = use_translator();
+    let toast_context = use_toast();
 
     view! {
         <div
@@ -220,10 +223,10 @@ fn ToastItem(toast: Toast, on_dismiss: impl Fn() + 'static) -> impl IntoView {
                                 toast.full_message.clone().unwrap_or_else(|| toast.message.clone());
                             spawn_local(async move {
                                 match copy_text_to_clipboard(&message_to_copy).await {
-                                    Ok(()) => use_toast().info(&t!("components.toast.copied")()),
+                                    Ok(()) => toast_context.info(&tr.get("components.toast.copied")),
                                     Err(error) => {
                                         log::warn!("Failed to copy toast message: {error}");
-                                        use_toast().error(&t!("components.toast.copy_failed")());
+                                        toast_context.error(&tr.get("components.toast.copy_failed"));
                                     }
                                 }
                             });

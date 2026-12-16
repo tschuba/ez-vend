@@ -6,6 +6,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use wasm_bindgen::JsCast;
 
+use crate::i18n::use_translator;
 use crate::state::use_app_state;
 use crate::t;
 use crate::utils::detect_browser;
@@ -110,6 +111,7 @@ fn format_backup_age(dt: DateTime<Utc>) -> String {
 /// to force a diagnostics reload (e.g. after a successful backup export).
 #[component]
 pub fn StorageIndicator() -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let toast = use_toast();
     let log_error = use_error_logger();
@@ -233,7 +235,7 @@ pub fn StorageIndicator() -> impl IntoView {
             }
             match result {
                 Ok(()) => {
-                    toast.success(t!("backup.export_success_all")());
+                    toast.success(tr.get("backup.export_success_all"));
                     close_popup();
                 }
                 Err(error) => {
@@ -247,7 +249,7 @@ pub fn StorageIndicator() -> impl IntoView {
                         purchase_id: None,
                         details: vec!["scope=all".to_string()],
                     });
-                    toast.error(format!("{}: {error}", t!("backup.export_failed")()));
+                    toast.error(format!("{}: {error}", tr.get("backup.export_failed")));
                 }
             }
         });

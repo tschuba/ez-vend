@@ -6,7 +6,7 @@ use crate::components::pagination_prefs::use_pagination_preference;
 use crate::components::*;
 use crate::formatting::{format_currency, format_decimal_for_input, parse_decimal_input};
 use crate::hooks::sticky_layout::{sticky_offset_style, use_header_footer_heights};
-use crate::i18n::{translate_with_params, use_locale};
+use crate::i18n::{translate_with_params, use_locale, use_translator};
 use crate::selected_booth_context;
 use crate::state::*;
 use crate::t;
@@ -19,6 +19,7 @@ use std::collections::HashMap;
 
 #[component]
 pub fn VendorListPage() -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let (vendor_reports, set_vendor_reports) = signal(Vec::<VendorReportData>::new());
     let (vendors_without_purchases, set_vendors_without_purchases) = signal(Vec::<Vendor>::new());
@@ -243,7 +244,7 @@ pub fn VendorListPage() -> impl IntoView {
                                     set_vendors_without_purchases.set(vendors_without);
                                 }
                                 Err(_) => {
-                                    toast.error(&t!("vendor.errors.load_reports_failed")());
+                                    toast.error(&tr.get("vendor.errors.load_reports_failed"));
                                 }
                             }
                         } else {
@@ -253,10 +254,10 @@ pub fn VendorListPage() -> impl IntoView {
                         }
                     }
                     (Err(_), _) => {
-                        toast.error(&t!("vendor.errors.load_vendors_failed")());
+                        toast.error(&tr.get("vendor.errors.load_vendors_failed"));
                     }
                     (_, Err(_)) => {
-                        toast.error(&t!("vendor.errors.load_active_vendors_failed")());
+                        toast.error(&tr.get("vendor.errors.load_active_vendors_failed"));
                     }
                 }
 
@@ -294,7 +295,7 @@ pub fn VendorListPage() -> impl IntoView {
                 {
                     Ok(vendor_ids) => {
                         if vendor_ids.is_empty() {
-                            toast.error(&t!("vendor.no_vendors_with_purchases")());
+                            toast.error(&tr.get("vendor.no_vendors_with_purchases"));
                             set_is_loading.set(false);
                         } else {
                             match state
@@ -315,14 +316,14 @@ pub fn VendorListPage() -> impl IntoView {
                                     );
                                 }
                                 Err(_) => {
-                                    toast.error(&t!("vendor.errors.generate_reports_failed")());
+                                    toast.error(&tr.get("vendor.errors.generate_reports_failed"));
                                 }
                             }
                             set_is_loading.set(false);
                         }
                     }
                     Err(_) => {
-                        toast.error(&t!("vendor.errors.load_active_vendors_failed")());
+                        toast.error(&tr.get("vendor.errors.load_active_vendors_failed"));
                         set_is_loading.set(false);
                     }
                 }
@@ -364,7 +365,7 @@ pub fn VendorListPage() -> impl IntoView {
                         );
                     }
                     Err(_) => {
-                        toast.error(&t!("vendor.errors.generate_reports_failed")());
+                        toast.error(&tr.get("vendor.errors.generate_reports_failed"));
                     }
                 }
                 set_is_loading.set(false);
@@ -453,18 +454,18 @@ pub fn VendorListPage() -> impl IntoView {
                             set_show_delete_modal.set(false);
                             set_reload_vendors_toggle.update(|v| *v = !*v);
                             log::info!("Toggled reload signal to refresh vendor list");
-                            toast.success(&translate_with_params(
+                            toast.success(&tr.format(
                                 "vendor.delete.success",
                                 HashMap::from([("vendor_id", vendor_id.as_str().to_string())]),
                             ));
-                            toast.info(&t!("vendor.delete.aftercare")());
+                            toast.info(&tr.get("vendor.delete.aftercare"));
                         }
                         Err(e) => {
                             log::error!("Failed to delete vendor_id {:?}: {:?}", vendor_id, e);
                             set_pending_vendor_deletion.set(None);
                             vendor_delete_signal.set(None);
                             set_show_delete_modal.set(false);
-                            toast.error(&translate_with_params(
+                            toast.error(&tr.format(
                                 "vendor.delete.error",
                                 HashMap::from([("error", format_error_message(&e))]),
                             ));
@@ -512,10 +513,10 @@ pub fn VendorListPage() -> impl IntoView {
                         Ok(_) => {
                             set_reload_vendors_toggle.update(|v| *v = !*v);
                             set_show_correction_modal.set(false);
-                            toast.success(&t!("vendor.correction_saved")());
+                            toast.success(&tr.get("vendor.correction_saved"));
                         }
                         Err(_) => {
-                            toast.error(&t!("vendor.errors.save_correction_failed")());
+                            toast.error(&tr.get("vendor.errors.save_correction_failed"));
                         }
                     }
                 });

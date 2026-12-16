@@ -1170,7 +1170,7 @@ pub fn CheckoutPage() -> impl IntoView {
                 let vendor_input_ref = vendor_input_ref.clone();
                 set_timeout(
                     move || {
-                        if let Some(input) = vendor_input_ref.get() {
+                        if let Some(input) = vendor_input_ref.get_untracked() {
                             let _ = input.focus();
                             let _ = input.select();
                         }

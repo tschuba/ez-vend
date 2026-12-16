@@ -1,8 +1,8 @@
 #![allow(clippy::clone_on_copy)]
 
 use crate::components::*;
-use crate::error_translator::translate_domain_error;
-use crate::i18n::translate_with_params;
+use crate::error_translator::translate_domain_error_with;
+use crate::i18n::{translate_with_params, use_translator};
 use crate::selected_booth_context::use_selected_booth;
 use crate::state::*;
 use crate::t;
@@ -43,6 +43,7 @@ fn focus_and_select_input(input_ref: &NodeRef<html::Input>) {
 
 #[component]
 pub fn BoothReportPage() -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let selected_booth = use_selected_booth();
     let booth_list_version = crate::selected_booth_context::use_booth_list_version();
@@ -160,7 +161,7 @@ pub fn BoothReportPage() -> impl IntoView {
                         }
                     }
                     Err(e) => {
-                        let error_msg = translate_with_params(
+                        let error_msg = tr.format(
                             "report.errors.generate_failed",
                             std::collections::HashMap::from([("error", format_error_message(&e))]),
                         );
@@ -258,12 +259,12 @@ pub fn BoothReportPage() -> impl IntoView {
                                     selected_booth.set(Some(copied.clone()));
                                 }
                                 toast.success(
-                                    t!("booth.success.copied_and_selected")()
+                                    tr.get("booth.success.copied_and_selected")
                                         .replace("{description}", &copied.description),
                                 );
                             } else {
                                 toast.success(
-                                    t!("booth.success.copied")()
+                                    tr.get("booth.success.copied")
                                         .replace("{description}", &copied.description),
                                 );
                             }
@@ -274,7 +275,7 @@ pub fn BoothReportPage() -> impl IntoView {
                         booth_list_version.update(|v| *v += 1);
                     }
                     Err(err) => {
-                        toast.error(translate_domain_error(&err));
+                        toast.error(translate_domain_error_with(tr, &err));
                     }
                 }
             }
@@ -325,7 +326,7 @@ pub fn BoothReportPage() -> impl IntoView {
                 }
                 Err(_) => {
                     set_is_checking_delete_requirements.set(false);
-                    toast.error(t!("booth.errors_detail.delete_failed")());
+                    toast.error(tr.get("booth.errors_detail.delete_failed"));
                 }
             }
         });
@@ -347,21 +348,21 @@ pub fn BoothReportPage() -> impl IntoView {
                     Ok(_) => {
                         crate::pages::checkout::clear_checkout_draft(&current_booth.id.as_str());
 
-                        if let Some(current) = selected_booth.get() {
+                        if let Some(current) = selected_booth.get_untracked() {
                             if current.id == current_booth.id {
                                 selected_booth.set(None);
                             }
                         }
 
                         toast.success(
-                            t!("booth.success.deleted")()
+                            tr.get("booth.success.deleted")
                                 .replace("{description}", &current_booth.description),
                         );
                         booth_list_version.update(|v| *v += 1);
                         go_to("/booths".to_string());
                     }
                     Err(_) => {
-                        toast.error(t!("booth.errors_detail.delete_failed")());
+                        toast.error(tr.get("booth.errors_detail.delete_failed"));
                     }
                 }
             }
@@ -699,6 +700,9 @@ pub fn BoothReportPage() -> impl IntoView {
                                                         </p>
                                                         <input
                                                             class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                            id="booth-delete-confirmation"
+                                                            name="delete_confirmation"
+                                                            aria-label=move || t!("booth.delete_modal.placeholder")()
                                                             placeholder=move || t!("booth.delete_modal.placeholder")()
                                                             value=move || delete_confirmation_input.get()
                                                             node_ref=delete_confirmation_ref

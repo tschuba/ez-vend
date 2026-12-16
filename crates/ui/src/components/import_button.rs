@@ -11,6 +11,7 @@ use crate::components::{
     use_toast, Button, ButtonSize, ButtonVariant, Icon, LuUpload, Modal, ModalSize,
 };
 use crate::error_logging::{current_route, stack_trace, use_error_logger, ErrorLogDraft};
+use crate::i18n::{use_translator, Translator};
 use crate::selected_booth_context::use_booth_list_version;
 use crate::state::use_app_state;
 use crate::t;
@@ -86,6 +87,7 @@ pub fn ImportButton(
     #[prop(optional)] size: Option<ButtonSize>,
     #[prop(optional)] class: Option<String>,
 ) -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let booth_list_version = use_booth_list_version();
     let toast = use_toast();
@@ -167,7 +169,7 @@ pub fn ImportButton(
                     };
 
                     let candidate =
-                        read_and_parse_file(file, Rc::clone(&validator_for_parse)).await;
+                        read_and_parse_file(file, Rc::clone(&validator_for_parse), tr).await;
                     parsed_candidates.push(candidate);
                 }
 
@@ -175,7 +177,7 @@ pub fn ImportButton(
                 if parsed_candidates.is_empty() {
                     log_error(ErrorLogDraft {
                         error_type: "import_read_failed".to_string(),
-                        error_message: t!("backup.import_failed")(),
+                        error_message: tr.get("backup.import_failed"),
                         stack_trace: stack_trace(),
                         user_action: Some("read import files".to_string()),
                         route: current_route(),
@@ -183,12 +185,12 @@ pub fn ImportButton(
                         purchase_id: None,
                         details: vec!["no import candidates produced".to_string()],
                     });
-                    toast.error(t!("backup.import_failed")());
+                    toast.error(tr.get("backup.import_failed"));
                     return;
                 }
 
                 // Run analysis on parseable candidates
-                let analyzed = if let Some(Ok(state)) = app_state.get() {
+                let analyzed = if let Some(Ok(state)) = app_state.get_untracked() {
                     let mut out = parsed_candidates.clone();
                     for candidate in &mut out {
                         if let Some(payload) = &candidate.parsed_data {
@@ -313,7 +315,7 @@ pub fn ImportButton(
                 {
                     set_is_importing.set(false);
                     set_import_progress.set(None);
-                    toast.error(format!("{}: {}", t!("backup.import_apply_failed")(), e));
+                    toast.error(format!("{}: {}", tr.get("backup.import_apply_failed"), e));
                     return;
                 }
             }
@@ -350,7 +352,7 @@ pub fn ImportButton(
                         result_items.push(ImportResultItem {
                             file_name,
                             success: true,
-                            message: t!("backup.import_file_success")(),
+                            message: tr.get("backup.import_file_success"),
                         });
                     }
                     Err(err) => {
@@ -389,7 +391,8 @@ pub fn ImportButton(
             }
 
             if failure_count == 0 {
-                let message = t!("backup.import_apply_success")()
+                let message = tr
+                    .get("backup.import_apply_success")
                     .replace("{booths}", &combined.booths_imported.to_string())
                     .replace("{vendors}", &combined.vendors_imported.to_string())
                     .replace("{purchases}", &combined.purchases_imported.to_string())
@@ -398,7 +401,8 @@ pub fn ImportButton(
                 toast.success(message);
                 close_modal_action.with_value(|close| close());
             } else {
-                let message = t!("backup.import_partial_success")()
+                let message = tr
+                    .get("backup.import_partial_success")
                     .replace("{success}", &success_count.to_string())
                     .replace("{failed}", &failure_count.to_string());
                 toast.error(message);
@@ -970,10 +974,14 @@ pub fn ImportButton(
     }
 }
 
-async fn read_and_parse_file(file: WebFile, validator: Rc<ImportValidator>) -> ImportCandidate {
+async fn read_and_parse_file(
+    file: WebFile,
+    validator: Rc<ImportValidator>,
+    tr: Translator,
+) -> ImportCandidate {
     let file_name = file.name();
 
-    match read_file_as_text(&file).await {
+    match read_file_as_text(&file, tr).await {
         Ok(contents) => match parse_import_data(&validator, &contents) {
             Ok((preview, parsed_data)) => ImportCandidate {
                 file_name,
@@ -1169,9 +1177,9 @@ fn apply_wizard_decisions_to_payload(
     }
 }
 
-async fn read_file_as_text(file: &WebFile) -> Result<String, String> {
-    let reader =
-        FileReader::new().map_err(|err| format!("{}: {:?}", t!("backup.import_failed")(), err))?;
+async fn read_file_as_text(file: &WebFile, tr: Translator) -> Result<String, String> {
+    let reader = FileReader::new()
+        .map_err(|err| format!("{}: {:?}", tr.get("backup.import_failed"), err))?;
 
     let promise = js_sys::Promise::new(&mut |resolve, reject| {
         let reader_for_load = reader.clone();
@@ -1187,14 +1195,14 @@ async fn read_file_as_text(file: &WebFile) -> Result<String, String> {
                         } else {
                             let _ = reject_for_load.call1(
                                 &JsValue::NULL,
-                                &JsValue::from_str(&t!("backup.import_invalid_encoding")()),
+                                &JsValue::from_str(&tr.get("backup.import_invalid_encoding")),
                             );
                         }
                     }
                     Err(_) => {
                         let _ = reject_for_load.call1(
                             &JsValue::NULL,
-                            &JsValue::from_str(&t!("backup.import_failed")()),
+                            &JsValue::from_str(&tr.get("backup.import_failed")),
                         );
                     }
                 },
@@ -1204,7 +1212,7 @@ async fn read_file_as_text(file: &WebFile) -> Result<String, String> {
         let onerror = Closure::once(Box::new(move |_event: ProgressEvent| {
             let _ = reject_for_error.call1(
                 &JsValue::NULL,
-                &JsValue::from_str(&t!("backup.import_failed")()),
+                &JsValue::from_str(&tr.get("backup.import_failed")),
             );
         }) as Box<dyn FnOnce(_)>);
 
@@ -1214,7 +1222,7 @@ async fn read_file_as_text(file: &WebFile) -> Result<String, String> {
         if let Err(err) = reader.read_as_text(file) {
             let _ = reject.call1(
                 &JsValue::NULL,
-                &JsValue::from_str(&format!("{}: {:?}", t!("backup.import_failed")(), err)),
+                &JsValue::from_str(&format!("{}: {:?}", tr.get("backup.import_failed"), err)),
             );
         }
 
@@ -1226,10 +1234,10 @@ async fn read_file_as_text(file: &WebFile) -> Result<String, String> {
         .await
         .map_err(|err| {
             err.as_string()
-                .unwrap_or_else(|| t!("backup.import_failed")())
+                .unwrap_or_else(|| tr.get("backup.import_failed"))
         })?
         .as_string()
-        .ok_or_else(|| t!("backup.import_invalid_encoding")())
+        .ok_or_else(|| tr.get("backup.import_invalid_encoding"))
 }
 
 #[cfg(test)]
