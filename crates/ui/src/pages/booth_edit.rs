@@ -1,8 +1,8 @@
 #![allow(clippy::clone_on_copy)]
 
 use crate::components::*;
-use crate::error_translator::translate_domain_error;
-use crate::i18n::use_locale;
+use crate::error_translator::translate_domain_error_with;
+use crate::i18n::{use_locale, use_translator};
 use crate::state::*;
 use crate::t;
 use domain::models::booth::Booth;
@@ -16,6 +16,7 @@ use web_sys::window;
 
 #[component]
 pub fn BoothEditPage() -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let locale = use_locale();
     let booth_list_version = crate::selected_booth_context::use_booth_list_version();
@@ -111,7 +112,7 @@ pub fn BoothEditPage() -> impl IntoView {
                     Ok(_) => match state.booth_service.update_booth(booth_value.clone()).await {
                         Ok(_) => {
                             toast.success(
-                                t!("booth.success.updated")()
+                                tr.get("booth.success.updated")
                                     .replace("{description}", &booth_value.description),
                             );
                             booth_list_version.update(|v| *v += 1);
@@ -126,11 +127,11 @@ pub fn BoothEditPage() -> impl IntoView {
                             }
                         }
                         Err(err) => {
-                            toast.error(translate_domain_error(&err));
+                            toast.error(translate_domain_error_with(tr, &err));
                         }
                     },
                     Err(err) => {
-                        toast.error(translate_domain_error(&err));
+                        toast.error(translate_domain_error_with(tr, &err));
                     }
                 }
             }

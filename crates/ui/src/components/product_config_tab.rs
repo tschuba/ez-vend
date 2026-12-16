@@ -7,7 +7,7 @@ use crate::components::{
 };
 use crate::formatting::{format_currency, format_decimal_for_input, parse_decimal_input};
 use crate::hooks::sortable::{apply_reorder, use_grouped_sortable, use_sortable};
-use crate::i18n::{translate_with_params, use_locale};
+use crate::i18n::{use_locale, use_translator};
 use crate::state::use_app_state;
 use crate::t;
 use crate::utils::format_error_message;
@@ -253,6 +253,7 @@ pub fn ProductConfigTab(
     #[prop(optional)]
     draft: Option<ProductDraft>,
 ) -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let locale = use_locale();
     let toast = use_toast();
@@ -391,7 +392,7 @@ pub fn ProductConfigTab(
                 spawn_local(async move {
                     if let Err(e) = state.product_repository.save_many(&to_save).await {
                         products.set(previous);
-                        toast.error(translate_with_params(
+                        toast.error(tr.format(
                             "product.move_failed",
                             HashMap::from([("error", format_error_message(&e))]),
                         ));

@@ -185,6 +185,27 @@ pub fn format_with(
     translations.with_untracked(|t| t.format(key, &params))
 }
 
+/// Copyable translation handle for async tasks. Capture it with
+/// `use_translator()` while the reactive owner is alive (component body or
+/// event handler), then use it after an `await`, where `t!` and
+/// `translate_with_params` would warn and fall back to German.
+#[derive(Clone, Copy)]
+pub struct Translator(Memo<Translations>);
+
+impl Translator {
+    pub fn get(&self, key: &str) -> String {
+        self.0.with_untracked(|t| t.get(key))
+    }
+
+    pub fn format(&self, key: &str, params: HashMap<&str, String>) -> String {
+        self.0.with_untracked(|t| t.format(key, &params))
+    }
+}
+
+pub fn use_translator() -> Translator {
+    Translator(use_translations())
+}
+
 const LOCALE_STORAGE_KEY: &str = "ez_vend_locale";
 
 /// Save locale to localStorage

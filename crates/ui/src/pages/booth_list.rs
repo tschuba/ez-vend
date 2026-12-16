@@ -6,9 +6,9 @@
 
 use crate::booth_ordering::{sort_booths, split_booths};
 use crate::components::*;
-use crate::error_translator::translate_domain_error;
+use crate::error_translator::translate_domain_error_with;
 use crate::formatting::{format_date_with_contextual_year as format_display_date, format_datetime};
-use crate::i18n::use_locale;
+use crate::i18n::{use_locale, use_translator};
 use crate::selected_booth_context::use_selected_booth;
 use crate::state::*;
 use crate::t;
@@ -48,6 +48,7 @@ fn persist_show_archived_section_preference(show_archived_section: bool) {
 
 #[component]
 pub fn BoothListPage() -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let locale = use_locale();
     let selected_booth = use_selected_booth();
@@ -172,7 +173,7 @@ pub fn BoothListPage() -> impl IntoView {
                         set_is_loading.set(false);
                     }
                     Err(_) => {
-                        toast.error(&t!("booth.errors.load_failed")());
+                        toast.error(&tr.get("booth.errors.load_failed"));
                         set_is_loading.set(false);
                     }
                 }
@@ -307,12 +308,12 @@ pub fn BoothListPage() -> impl IntoView {
                                     booth_list_version.update(|v| *v += 1);
                                 }
                                 Err(err) => {
-                                    toast.error(&translate_domain_error(&err));
+                                    toast.error(&translate_domain_error_with(tr, &err));
                                 }
                             }
                         }
                         Err(err) => {
-                            toast.error(&translate_domain_error(&err));
+                            toast.error(&translate_domain_error_with(tr, &err));
                         }
                     }
                 }

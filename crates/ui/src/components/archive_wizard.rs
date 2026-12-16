@@ -5,6 +5,7 @@ use leptos::task::spawn_local;
 use crate::components::{
     use_toast, Button, ButtonVariant, Modal, ModalSize, StorageStatusRefreshContext,
 };
+use crate::i18n::use_translator;
 use crate::selected_booth_context::use_booth_list_version;
 use crate::state::use_app_state;
 use crate::t;
@@ -38,6 +39,7 @@ pub fn ArchiveWizard(
     on_close: impl Fn() + Clone + 'static,
     on_archived: impl Fn() + Clone + 'static,
 ) -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let booth_list_version = use_booth_list_version();
     let toast = use_toast();
@@ -67,10 +69,9 @@ pub fn ArchiveWizard(
             let result = match state {
                 Some(Ok(state)) => state.archive_service.generate_preview(&booth_id).await,
                 Some(Err(error)) => Err(ez_vend_storage::StorageError::TransactionError(error)),
-                None => Err(ez_vend_storage::StorageError::TransactionError(t!(
-                    "common.loading"
-                )(
-                ))),
+                None => Err(ez_vend_storage::StorageError::TransactionError(
+                    tr.get("common.loading"),
+                )),
             };
 
             set_is_busy.set(false);
@@ -146,10 +147,10 @@ pub fn ArchiveWizard(
                     Ok(record) => {
                         set_export_record.set(record);
                         set_step.set(ArchiveStep::Confirm);
-                        toast.success(t!("archive.export_success")());
+                        toast.success(tr.get("archive.export_success"));
                         set_timeout(
                             move || {
-                                if let Some(input) = token_ref.get() {
+                                if let Some(input) = token_ref.get_untracked() {
                                     let _ = input.focus();
                                     input.select();
                                 }
@@ -158,7 +159,7 @@ pub fn ArchiveWizard(
                         );
                     }
                     Err(error) => {
-                        toast.error(t!("archive.export_failed")().replace("{error}", &error));
+                        toast.error(tr.get("archive.export_failed").replace("{error}", &error));
                     }
                 }
             });
@@ -205,7 +206,7 @@ pub fn ArchiveWizard(
                     Ok(_) => {
                         booth_list_version.update(|value| *value += 1);
                         set_step.set(ArchiveStep::Done);
-                        toast.success(t!("archive.archive_success")());
+                        toast.success(tr.get("archive.archive_success"));
                         on_archived.with_value(|callback| callback());
 
                         // Archiving is always preceded by an export in this wizard,
@@ -221,7 +222,7 @@ pub fn ArchiveWizard(
                         }
                     }
                     Err(error) => {
-                        toast.error(t!("archive.archive_failed")().replace("{error}", &error));
+                        toast.error(tr.get("archive.archive_failed").replace("{error}", &error));
                     }
                 }
             });

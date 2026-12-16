@@ -1,5 +1,6 @@
 use crate::components::{use_toast, Icon, LuDownload, Modal, ModalSize, SpinnerIcon};
 use crate::error_logging::{current_route, stack_trace, use_error_logger, ErrorLogDraft};
+use crate::i18n::{use_translator, Translator};
 use crate::state::use_app_state;
 use crate::state::AppState;
 use crate::t;
@@ -20,6 +21,7 @@ pub enum ExportScope {
 
 #[component]
 pub fn ExportButton(scope: ExportScope) -> impl IntoView {
+    let tr = use_translator();
     let app_state = use_app_state();
     let toast = use_toast();
     let log_error = use_error_logger();
@@ -36,7 +38,15 @@ pub fn ExportButton(scope: ExportScope) -> impl IntoView {
         }
 
         let log_error = log_error_for_export.clone();
-        start_export(scope, app_state, toast, set_is_exporting, false, log_error);
+        start_export(
+            scope,
+            app_state,
+            toast,
+            set_is_exporting,
+            false,
+            log_error,
+            tr,
+        );
     };
 
     let log_error_for_share = log_error.clone();
@@ -46,7 +56,15 @@ pub fn ExportButton(scope: ExportScope) -> impl IntoView {
         }
 
         let log_error = log_error_for_share.clone();
-        start_export(scope, app_state, toast, set_is_exporting, true, log_error);
+        start_export(
+            scope,
+            app_state,
+            toast,
+            set_is_exporting,
+            true,
+            log_error,
+            tr,
+        );
     };
 
     let handle_export_action = StoredValue::new_local(handle_export);
@@ -118,6 +136,7 @@ fn start_export(
     set_is_exporting: WriteSignal<bool>,
     share_after_export: bool,
     log_error: impl Fn(ErrorLogDraft) + Clone + 'static,
+    tr: Translator,
 ) {
     let state_result = app_state.get();
     set_is_exporting.set(true);
@@ -127,7 +146,7 @@ fn start_export(
             let state = match state_result {
                 Some(Ok(state)) => state,
                 Some(Err(error)) => return Err(error),
-                None => return Err(t!("common.loading")()),
+                None => return Err(tr.get("common.loading")),
             };
 
             let device_info = current_device_info();
@@ -168,7 +187,7 @@ fn start_export(
                 share_json_file(
                     &serialized.file_name,
                     &serialized.json,
-                    &t!("backup.share_booth")(),
+                    &tr.get("backup.share_booth"),
                 )
                 .await
                 .map_err(|err| err.to_string())?;
@@ -199,11 +218,11 @@ fn start_export(
         match result {
             Ok(()) => {
                 let key = if share_after_export {
-                    t!("backup.share_success")()
+                    tr.get("backup.share_success")
                 } else {
                     match scope {
-                        ExportScope::All => t!("backup.export_success_all")(),
-                        ExportScope::Booth(_) => t!("backup.export_success_booth")(),
+                        ExportScope::All => tr.get("backup.export_success_all"),
+                        ExportScope::Booth(_) => tr.get("backup.export_success_booth"),
                     }
                 };
                 toast.success(key);
@@ -234,9 +253,9 @@ fn start_export(
                     )],
                 });
                 let message = if share_after_export {
-                    t!("backup.share_failed")()
+                    tr.get("backup.share_failed")
                 } else {
-                    t!("backup.export_failed")()
+                    tr.get("backup.export_failed")
                 };
                 toast.error(format!("{message}: {error}"));
             }

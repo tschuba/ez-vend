@@ -3,7 +3,7 @@ use crate::components::{
     toast::use_toast, Icon, LuCalendar, LuChevronDown, LuInbox, LuStar, LuStore,
 };
 use crate::formatting::format_date;
-use crate::i18n::use_locale;
+use crate::i18n::{use_locale, use_translator};
 use crate::selected_booth_context;
 use crate::state::use_app_state;
 use crate::t;
@@ -16,6 +16,7 @@ use wasm_bindgen::JsCast;
 
 #[component]
 pub fn BoothSelector() -> impl IntoView {
+    let tr = use_translator();
     let selected_booth = selected_booth_context::use_selected_booth();
     let booth_list_version = selected_booth_context::use_booth_list_version();
     let (booths, set_booths) = signal(Vec::<Booth>::new());
@@ -48,7 +49,7 @@ pub fn BoothSelector() -> impl IntoView {
                         set_booths.set(loaded_booths);
                     }
                     Err(e) => {
-                        let error_msg = t!("booth.errors.load_failed")();
+                        let error_msg = tr.get("booth.errors.load_failed");
                         toast.error(&error_msg);
                         web_sys::console::error_1(
                             &format!("Failed to load booths: {:?}", e).into(),
