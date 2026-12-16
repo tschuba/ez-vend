@@ -2763,10 +2763,12 @@ pub fn CheckoutPage() -> impl IntoView {
                                                 <div class=move || if !is_direct_sale.get() { "grid gap-6 md:grid-cols-2 md:items-start" } else { "" }>
                                                     <Show when=move || !is_direct_sale.get()>
                                                     <div>
-                                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                    <label for="checkout-vendor-id" class="block text-sm font-medium text-gray-700 mb-1">
                                                         {t!("checkout.vendor_id")}
                                                     </label>
                                                     <input
+                                                        id="checkout-vendor-id"
+                                                        name="vendor_id"
                                                         class={move || format!(
                                                             "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
                                                             if form_data.get().vendor_error.is_some() {
@@ -2932,11 +2934,13 @@ pub fn CheckoutPage() -> impl IntoView {
                                                     </Show>
 
                                                     <div>
-                                                    <label class="mb-1 block text-sm font-medium text-gray-700">
+                                                    <label for="checkout-amount" class="mb-1 block text-sm font-medium text-gray-700">
                                                         {t!("checkout.amount")}
                                                     </label>
                                                     <div class="flex flex-col gap-2">
                                                         <input
+                                                            id="checkout-amount"
+                                                            name="amount"
                                                             class={move || format!(
                                                                 "flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
                                                                 if form_data.get().amount_error.is_some() {

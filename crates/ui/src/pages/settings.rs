@@ -641,6 +641,8 @@ pub fn SettingsPage() -> impl IntoView {
                         label=t!("settings.device_edit_label")()
                         error=validation_error
                         placeholder="marias-laptop".to_string()
+                        id="device-identifier"
+                        name="device_identifier"
                         aria_label=t!("settings.device_edit_label")()
                     />
                     <p class="text-sm text-gray-500">{t!("settings.device_format_help")}</p>
