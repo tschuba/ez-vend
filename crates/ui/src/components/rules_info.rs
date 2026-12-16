@@ -89,7 +89,7 @@ pub fn RulesInfoModal(
             <div class="space-y-5">
                 <div>
                     <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        {t!("checkout.rules_validation_title")()}
+                        {move || t!("checkout.rules_validation_title")()}
                     </h3>
                     <p class="mt-2 text-sm text-slate-700">
                         {move || vendor_validation_rule.get().map(|rule| format_validation_rule(&rule)).unwrap_or_else(|| t!("checkout.rules_validation_unrestricted")())}
@@ -98,7 +98,7 @@ pub fn RulesInfoModal(
 
                 <div class="border-t border-slate-200 pt-4">
                     <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        {t!("checkout.rules_omission_title")()}
+                        {move || t!("checkout.rules_omission_title")()}
                     </h3>
                     <Show
                         when=move || !omission_summaries.get().is_empty()
@@ -122,9 +122,9 @@ pub fn RulesInfoModal(
 
                 <div class="border-t border-slate-200 pt-4">
                     <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                        {t!("checkout.rules_amount_title")()}
+                        {move || t!("checkout.rules_amount_title")()}
                     </h3>
-                    <p class="mt-2 text-sm text-slate-700">{t!("checkout.rules_amount_summary")()}</p>
+                    <p class="mt-2 text-sm text-slate-700">{move || t!("checkout.rules_amount_summary")()}</p>
                     {move || {
                         amount_stepping.get().map(|step| {
                             let formatted_step = format_decimal(step, locale.get(), 2);
