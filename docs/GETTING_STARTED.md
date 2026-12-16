@@ -51,7 +51,7 @@ Before doing deeper work, these commands are the most useful quick validation st
 cargo build --workspace --locked
 ```
 
-For browser validation options, see the [Testing Guide](https://github.com/tschuba/ez-vend/blob/main/TESTING.md) and [Validation Workflow](validation/VALIDATION_WORKFLOW.md).
+For browser validation options, see the [Testing Guide](https://github.com/tschuba/ez-vend/blob/main/TESTING.md) and the [validation checklists](validation/index.md).
 
 ## What the App Does
 
@@ -76,7 +76,6 @@ If you are preparing for a real event, also review:
 
 - [Fee Calculation Guide](user-guides/FEE_CALCULATION.md)
 - [Data Backup Guide](user-guides/DATA_BACKUP_GUIDE.md)
-- [Validation Workflow](validation/VALIDATION_WORKFLOW.md)
 
 ## Backup and Browser Storage Basics
 
@@ -135,9 +134,9 @@ Choose the smallest validation set that matches your change:
 
 Manual validation documents live in `docs/validation/`:
 
-- `SAFARI_VALIDATION_CHECKLIST.md`
-- `UAT_Ausfuehrungsplan_DE_EN.html`
-- `PHASE2_M2_VALIDATION_RESULTS.md`
+- `Rauchtest_DE.html`
+- `Testsitzungs_Leitfaden_DE.html`
+- `CHECKOUT_UX_VALIDATION.md`, `PRODUCT_TILES_VALIDATION.md`, `BACKUP_STATUS_POPUP_VALIDATION.md`
 
 ## Troubleshooting
 

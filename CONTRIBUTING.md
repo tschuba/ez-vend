@@ -19,8 +19,7 @@ what a pull request description should cover, and the squash-merge policy.
 
 See [TESTING.md](TESTING.md) for unit, integration, and browser test suites,
 and how to run them. Changes affecting operator-facing behavior should also
-update the relevant files under `docs/validation/` — see
-[docs/validation/VALIDATION_WORKFLOW.md](docs/validation/VALIDATION_WORKFLOW.md).
+update the relevant files under `docs/validation/`.
 
 ## Code Style
 
