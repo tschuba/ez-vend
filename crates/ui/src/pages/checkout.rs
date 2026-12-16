@@ -29,7 +29,8 @@ use domain::models::BoothType;
 use domain::validation::{validate_amount_matches_step, validate_vendor_id};
 use leptos::html;
 use leptos::leptos_dom::helpers::{
-    set_timeout, window_event_listener_untyped, WindowListenerHandle,
+    set_timeout, set_timeout_with_handle, window_event_listener_untyped, TimeoutHandle,
+    WindowListenerHandle,
 };
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -92,6 +93,8 @@ const LEGACY_CHECKOUT_DRAFT_STORAGE_KEY: &str = "ez-vend-checkout-draft";
 const CHECKOUT_KEYBOARD_VISIBLE_STORAGE_KEY: &str = "ez-vend-checkout-keyboard-visible";
 const CHECKOUT_ERROR_SOUND_ENABLED_STORAGE_KEY: &str = "ez-vend-checkout-error-sound-enabled";
 const HIDE_PRODUCT_GROUP_TITLES_STORAGE_KEY: &str = "ez-vend-hide-product-group-titles";
+const DELETE_CONFIRM_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+type ArmedGuards = ([WindowListenerHandle; 2], Option<TimeoutHandle>);
 const MAX_ITEM_AMOUNT: Decimal = Decimal::from_parts(1_000_000, 0, 0, false, 0);
 // Above this fraction of the viewport height, the register card gets its own column
 // (and, for DirectSale + ProductButtons, becomes sticky/full-height) instead of
@@ -2091,9 +2094,13 @@ pub fn CheckoutPage() -> impl IntoView {
     // true = next keypress replaces the pre-filled value
     let qty_modal_replace: RwSignal<bool> = RwSignal::new(false);
 
-    // Disarm on pointerdown outside the armed entry or on Escape. The event is not
-    // swallowed, so the underlying action (e.g. product tile) still runs.
-    Effect::<LocalStorage>::new(move |prev: Option<Option<[WindowListenerHandle; 2]>>| {
+    // Disarm on pointerdown outside the armed entry, on Escape, or 5 s after the
+    // inline delete confirmation appears. The event is not swallowed, so the
+    // underlying action (e.g. product tile) still runs.
+    Effect::<LocalStorage>::new(move |prev: Option<Option<ArmedGuards>>| {
+        if let Some(Some((_, Some(timer)))) = &prev {
+            timer.clear();
+        }
         drop(prev);
         if armed_product_id.get().is_none() && item_delete_signal.get().is_none() {
             return None;
@@ -2121,7 +2128,10 @@ pub fn CheckoutPage() -> impl IntoView {
                 disarm();
             }
         });
-        Some([pointer, key])
+        let timer = item_delete_signal
+            .get_untracked()
+            .and_then(|_| set_timeout_with_handle(disarm, DELETE_CONFIRM_TIMEOUT).ok());
+        Some(([pointer, key], timer))
     });
 
     // Bring the inline controls into view when an entry gets armed (not on qty changes).
@@ -2174,6 +2184,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                             >
                                                 <span class="inline-flex flex-nowrap items-center justify-center gap-4">
                                                 <Icon icon=LuWallet class="w-8 h-8" />
+                                                    <span class="sr-only">{move || t!("checkout.finish_sale_aria")()}</span>
                                                     <span class="text-2xl font-semibold whitespace-nowrap">{move || {
                                                         let locale = use_locale().get();
                                                         format_currency(form_data.get().total(), locale)
@@ -3048,22 +3059,24 @@ pub fn CheckoutPage() -> impl IntoView {
                             {move || cart_card_view()}
                         </Show>
                         <Card>
-                            <div class="flex flex-wrap gap-3">
-                                <div class="min-w-44 flex-[2] rounded-lg bg-blue-50 p-4">
+                            <div class="@container">
+                            <div class="grid grid-cols-2 gap-3 @sm:grid-cols-[minmax(max-content,2fr)_minmax(min-content,1fr)_minmax(min-content,1fr)]">
+                                <div class="col-span-2 @sm:col-span-1 rounded-lg bg-blue-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.sales")}</p>
-                                    <p class="text-2xl font-bold text-blue-600">{move || {
+                                    <p class="whitespace-nowrap text-2xl @sm:text-xl @lg:text-2xl font-bold text-blue-600">{move || {
                                         let locale = use_locale().get();
                                         format_currency(running_totals.get().0, locale)
                                     }}</p>
                                 </div>
-                                <div class="min-w-36 flex-1 rounded-lg bg-green-50 p-4">
+                                <div class="rounded-lg bg-green-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.items")}</p>
-                                    <p class="text-2xl font-bold text-green-600">{move || running_totals.get().1.to_string()}</p>
+                                    <p class="text-2xl @sm:text-xl @lg:text-2xl font-bold text-green-600">{move || running_totals.get().1.to_string()}</p>
                                 </div>
-                                <div class="min-w-36 flex-1 rounded-lg bg-orange-50 p-4">
+                                <div class="rounded-lg bg-orange-50 p-4">
                                     <p class="text-sm text-gray-600">{t!("checkout.running_totals.checkouts")}</p>
-                                    <p class="text-2xl font-bold text-orange-600">{move || running_totals.get().2.to_string()}</p>
+                                    <p class="text-2xl @sm:text-xl @lg:text-2xl font-bold text-orange-600">{move || running_totals.get().2.to_string()}</p>
                                 </div>
+                            </div>
                             </div>
                         </Card>
 

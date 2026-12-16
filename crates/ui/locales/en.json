@@ -411,6 +411,7 @@
     "keyboard_toggle_hide": "Hide Keyboard",
     "group_titles_toggle_show": "Show product group titles",
     "group_titles_toggle_hide": "Hide product group titles",
+    "finish_sale_aria": "Finish sale",
     "rules_button_aria": "Show active checkout rules",
     "over_stock": "{count} over stock",
     "rules_button_title": "Show active validation rules",
@@ -533,9 +534,9 @@
       "tooltip": "Added at {datetime}"
     },
     "running_totals": {
-      "sales": "Total Sales",
-      "items": "Items Processed",
-      "checkouts": "Checkouts Recorded",
+      "sales": "Sales",
+      "items": "Items",
+      "checkouts": "Checkouts",
       "vendors": "Vendors Served"
     },
     "transactions_hint": "Click a transaction to view item details or delete it",
