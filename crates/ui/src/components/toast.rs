@@ -161,10 +161,14 @@ pub fn use_toast() -> ToastContext {
 fn ToastContainer() -> impl IntoView {
     let toast_context = use_toast();
     let toasts = toast_context.get_toasts();
+    // The footer is fixed and its height varies (PWA banner, backup pill), so
+    // keep toasts above it instead of covering it.
+    let (_, footer_height) = crate::hooks::sticky_layout::use_header_footer_heights();
 
     view! {
         <div
-            class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none print:hidden"
+            class="fixed right-4 z-50 flex flex-col gap-2 pointer-events-none print:hidden"
+            style=move || format!("bottom: calc({}px + 1rem);", footer_height.get())
             role="region"
             aria-label="Notifications"
             aria-live="polite"
