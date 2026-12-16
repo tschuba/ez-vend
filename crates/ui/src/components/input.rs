@@ -83,9 +83,9 @@ pub fn Input(
     let has_error = move || error.map(|e| e.get().is_some()).unwrap_or(false);
     let input_classes = move || {
         if has_error() {
-            "w-full px-3 py-2 border border-red-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            "w-full min-h-[44px] px-3 py-2 border border-red-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
         } else {
-            "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            "w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         }
     };
 
@@ -194,9 +194,9 @@ pub fn NumberInput(
     let has_error = move || error.map(|e| e.get().is_some()).unwrap_or(false);
     let input_classes = move || {
         if has_error() {
-            "w-full px-3 py-2 border border-red-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+            "w-full min-h-[44px] px-3 py-2 border border-red-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
         } else {
-            "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            "w-full min-h-[44px] px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
         }
     };
 

@@ -22,3 +22,8 @@ class="... min-h-[44px] ... touch-manipulation"
 See `crates/ui/src/components/export_button.rs` and
 `crates/ui/src/pages/vendor_list.rs` (`VendorActionButtons`, vendor
 selection checkbox) for examples.
+
+Text inputs, selects and inline links in the footer follow the same rule:
+`min-h-[44px]` on inputs/selects; for inline links use vertical padding with a
+negative margin (`inline-block py-3 -my-3`) so the hit area grows without
+changing the layout height.
