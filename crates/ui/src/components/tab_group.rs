@@ -3,7 +3,7 @@ use leptos::prelude::*;
 #[derive(Clone)]
 pub struct TabItem {
     pub id: String,
-    pub label: String,
+    pub label: Signal<String>,
     pub has_error: Signal<bool>,
 }
 
@@ -98,7 +98,7 @@ pub fn TabGroup(
                                     on:click=on_click
                                     on:keydown=on_keydown
                                 >
-                                    <span>{tab.label}</span>
+                                    <span>{move || tab.label.get()}</span>
                                     <Show when=move || tab.has_error.get()>
                                         <span
                                             class="h-2.5 w-2.5 rounded-full bg-red-500"
@@ -152,12 +152,12 @@ mod tests {
         let has_error = RwSignal::new(false);
         let tab = TabItem {
             id: "basic".to_string(),
-            label: "Basic".to_string(),
+            label: Signal::derive(|| "Basic".to_string()),
             has_error: has_error.into(),
         };
 
         assert_eq!(tab.id, "basic");
-        assert_eq!(tab.label, "Basic");
+        assert_eq!(tab.label.get(), "Basic");
         assert!(!tab.has_error.get());
     }
 }

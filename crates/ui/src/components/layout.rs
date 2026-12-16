@@ -55,7 +55,7 @@ pub fn Container(
     as_landmark: Option<bool>,
     /// ARIA label for accessibility (when used as landmark)
     #[prop(optional)]
-    aria_label: Option<String>,
+    aria_label: Option<Signal<String>>,
 ) -> impl IntoView {
     let max_width = max_width.unwrap_or("max-w-7xl");
     let additional_classes = class.unwrap_or("");
@@ -70,7 +70,7 @@ pub fn Container(
         <div
             class=container_classes
             role=if as_landmark { Some("region") } else { None }
-            aria-label=aria_label
+            aria-label=move || aria_label.map(|label| label.get())
         >
             {children()}
         </div>

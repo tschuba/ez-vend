@@ -702,7 +702,7 @@ pub fn SettingsPage() -> impl IntoView {
     };
 
     view! {
-        <Container class="mt-6 pb-24" aria_label=t!("settings.title")() as_landmark=true>
+        <Container class="mt-6 pb-24" aria_label=Signal::derive(|| t!("settings.title")()) as_landmark=true>
             <div class="mx-auto max-w-3xl">
                 <Card title_view={t!("settings.title").into_any()}>
                     <ConfirmModal
@@ -719,12 +719,12 @@ pub fn SettingsPage() -> impl IntoView {
                         tabs=vec![
                             TabItem {
                                 id: SETTINGS_TAB_GENERAL_ID.to_string(),
-                                label: t!("settings.tabs.general")(),
+                                label: Signal::derive(|| t!("settings.tabs.general")()),
                                 has_error: Signal::derive(|| false),
                             },
                             TabItem {
                                 id: SETTINGS_TAB_DIAGNOSTICS_ID.to_string(),
-                                label: t!("settings.tabs.diagnostics")(),
+                                label: Signal::derive(|| t!("settings.tabs.diagnostics")()),
                                 has_error: Signal::derive(|| false),
                             },
                         ]
