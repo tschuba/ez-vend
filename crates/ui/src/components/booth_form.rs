@@ -881,10 +881,10 @@ pub fn BoothForm(
                                     <div class="space-y-6">
                                         // BoothType toggle
                                         <div>
-                                            <label class="mb-2 block text-sm font-medium text-gray-700">
+                                            <span id="booth-form-type-label" class="mb-2 block text-sm font-medium text-gray-700">
                                                 {t!("booth.type_label")()}
-                                            </label>
-                                            <div class="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
+                                            </span>
+                                            <div role="group" aria-labelledby="booth-form-type-label" class="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
                                                 <button
                                                     type="button"
                                                     disabled=booth_type_locked
@@ -940,6 +940,8 @@ pub fn BoothForm(
                                                 node_ref=description_input_ref
                                                 autofocus=autofocus_description
                                                 value=description
+                                                id="booth-form-description"
+                                                name="description"
                                                 label=t!("booth.description_label")()
                                                 placeholder=t!("booth.description_placeholder")()
                                                 required=true
@@ -948,6 +950,8 @@ pub fn BoothForm(
 
                                             <Input
                                                 value=date
+                                                id="booth-form-date"
+                                                name="date"
                                                 input_type=crate::components::InputType::Date
                                                 label=t!("booth.date_label")()
                                                 required=true
@@ -960,6 +964,8 @@ pub fn BoothForm(
                                                 view! {
                                                     <Input
                                                         value=vendor_name
+                                                        id="booth-form-vendor-name"
+                                                        name="vendor-name"
                                                         label=t!("booth.vendor_name_label")()
                                                         placeholder=t!("booth.vendor_name_placeholder")()
                                                         required=true
@@ -977,6 +983,8 @@ pub fn BoothForm(
                                                             <div class="grid gap-4 md:grid-cols-2">
                                                                 <NumberInput
                                                                     value=participation_fee
+                                                                    id="booth-form-participation-fee"
+                                                                    name="participation-fee"
                                                                     label={
                                                                         let locale_val = locale.get();
                                                                         let currency = currency_symbol_for_label(locale_val);
@@ -990,6 +998,8 @@ pub fn BoothForm(
 
                                                                 <NumberInput
                                                                     value=sales_fee_percent
+                                                                    id="booth-form-sales-fee-percent"
+                                                                    name="sales-fee-percent"
                                                                     label=t!("booth.sales_fee_percent")()
                                                                     placeholder=t!("common.placeholders.decimal_zero")()
                                                                     required=true
@@ -1000,6 +1010,8 @@ pub fn BoothForm(
                                                             <div>
                                                                 <NumberInput
                                                                     value=rounding_step
+                                                                    id="booth-form-rounding-step"
+                                                                    name="rounding-step"
                                                                     label=t!("booth.rounding_step")()
                                                                     placeholder=t!("common.placeholders.decimal_half")()
                                                                     required=true
@@ -1043,6 +1055,8 @@ pub fn BoothForm(
                                     <div>
                                         <NumberInput
                                             value=amount_stepping
+                                            id="booth-form-amount-stepping"
+                                            name="amount-stepping"
                                             label=t!("booth.amount_stepping")()
                                             placeholder=t!("common.placeholders.decimal_half")()
                                             error=amount_stepping_error
@@ -1063,10 +1077,12 @@ pub fn BoothForm(
 
                                     <div class="space-y-4">
                                         <div>
-                                            <label class="mb-1 block text-sm font-medium text-gray-700">
+                                            <label for="booth-form-vendor-validation-type" class="mb-1 block text-sm font-medium text-gray-700">
                                                 {t!("booth.vendor_validation_type_label")()}
                                             </label>
                                             <select
+                                                id="booth-form-vendor-validation-type"
+                                                name="vendor_validation_type"
                                                 class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 on:change=move |ev| {
                                                     vendor_validation_type.set(event_target_value(&ev));
@@ -1089,6 +1105,8 @@ pub fn BoothForm(
                                                         <div>
                                                             <Input
                                                                 value=vendor_validation_min
+                                                                id="booth-form-vendor-validation-min"
+                                                                name="vendor-validation-min"
                                                                 input_type=InputType::Number
                                                                 label=t!("booth.vendor_validation_min_label")()
                                                                 placeholder="1".to_string()
@@ -1102,6 +1120,8 @@ pub fn BoothForm(
                                                         <div>
                                                             <Input
                                                                 value=vendor_validation_max
+                                                                id="booth-form-vendor-validation-max"
+                                                                name="vendor-validation-max"
                                                                 input_type=InputType::Number
                                                                 label=t!("booth.vendor_validation_max_label")()
                                                                 placeholder=t!("booth.vendor_validation_max_placeholder")()
@@ -1119,6 +1139,8 @@ pub fn BoothForm(
                                                     <div class="space-y-2">
                                                         <Input
                                                             value=vendor_validation_regex
+                                                            id="booth-form-vendor-validation-regex"
+                                                            name="vendor-validation-regex"
                                                             label=t!("booth.vendor_validation_regex_pattern")()
                                                             placeholder=r"^V\d{3}$".to_string()
                                                             required=true
@@ -1150,10 +1172,12 @@ pub fn BoothForm(
 
                                 <div class="space-y-4">
                                     <div>
-                                        <label class="mb-1 block text-sm font-medium text-gray-700">
+                                        <label for="booth-form-omission-type" class="mb-1 block text-sm font-medium text-gray-700">
                                             {t!("booth.vendor_omission_type_label")()}
                                         </label>
                                         <select
+                                            id="booth-form-omission-type"
+                                            name="omission_type"
                                             class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             on:change=move |ev| {
                                                 new_omission_rule_type.set(event_target_value(&ev));
@@ -1173,6 +1197,8 @@ pub fn BoothForm(
                                             "exact" => view! {
                                                 <Input
                                                     value=new_omission_value
+                                                    id="booth-form-omission-value"
+                                                    name="omission-value"
                                                     label=t!("booth.vendor_omission_value_label")()
                                                     placeholder=t!("booth.vendor_omission_value_placeholder")()
                                                 />
@@ -1181,6 +1207,8 @@ pub fn BoothForm(
                                             "wildcard" => view! {
                                                 <Input
                                                     value=new_omission_pattern
+                                                    id="booth-form-omission-pattern"
+                                                    name="omission_pattern"
                                                     label=t!("booth.vendor_omission_pattern_label")()
                                                     placeholder=t!("booth.vendor_omission_pattern_wildcard_placeholder")()
                                                 />
@@ -1189,6 +1217,8 @@ pub fn BoothForm(
                                             "regex" => view! {
                                                 <Input
                                                     value=new_omission_pattern
+                                                    id="booth-form-omission-pattern"
+                                                    name="omission_pattern"
                                                     label=t!("booth.vendor_omission_pattern_label")()
                                                     placeholder=t!("booth.vendor_omission_pattern_regex_placeholder")()
                                                 />
@@ -1217,6 +1247,8 @@ pub fn BoothForm(
                                             _ => view! {
                                                 <Input
                                                     value=new_omission_value
+                                                    id="booth-form-omission-value"
+                                                    name="omission-value"
                                                     label=t!("booth.vendor_omission_value_label")()
                                                     placeholder=t!("booth.vendor_omission_value_placeholder")()
                                                 />
@@ -1343,7 +1375,7 @@ pub fn BoothForm(
                                             })
                                             variant=crate::components::ButtonVariant::Secondary
                                         >
-                                            {t!("booth.vendor_omission_add_rule")()}
+                                            {t!("booth.vendor_omission_add_rule")}
                                         </Button>
                                     </div>
 
@@ -1357,7 +1389,7 @@ pub fn BoothForm(
                                         <Show
                                             when=move || !vendor_omission_rules.get().rules.is_empty()
                                             fallback=move || view! {
-                                                <p class="text-sm text-gray-500">{t!("booth.vendor_omission_empty")()}</p>
+                                                <p class="text-sm text-gray-500">{t!("booth.vendor_omission_empty")}</p>
                                             }
                                         >
                                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

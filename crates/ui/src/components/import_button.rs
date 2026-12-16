@@ -441,7 +441,7 @@ pub fn ImportButton(
                 node_ref=input_ref
                 type="file"
                 name="import_file"
-                aria-label=t!("backup.import")()
+                aria-label=t!("backup.import")
                 accept="application/json,.json"
                 class="hidden"
                 multiple
@@ -453,8 +453,8 @@ pub fn ImportButton(
                 variant=variant.unwrap_or(ButtonVariant::Secondary)
                 size=size.unwrap_or(ButtonSize::Medium)
                 class=class.unwrap_or_default()
-                disabled=is_reading.get() || is_importing.get()
-                title=t!("backup.import")()
+                disabled=Signal::derive(move || is_reading.get() || is_importing.get())
+                title=Signal::derive(t!("backup.import"))
             >
                 <Icon icon=LuUpload class="h-4 w-4 shrink-0" />
                 <span class="hidden sm:inline">
