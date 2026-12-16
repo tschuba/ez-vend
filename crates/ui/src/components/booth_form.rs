@@ -830,12 +830,12 @@ pub fn BoothForm(
                     vec![
                         TabItem {
                             id: "basic-settings".to_string(),
-                            label: t!("booth.tabs.basic_settings")(),
+                            label: Signal::derive(|| t!("booth.tabs.basic_settings")()),
                             has_error: basic_tab_has_errors,
                         },
                         TabItem {
                             id: "products".to_string(),
-                            label: t!("booth.tabs.products")(),
+                            label: Signal::derive(|| t!("booth.tabs.products")()),
                             has_error: Signal::derive(|| false),
                         },
                     ]
@@ -843,17 +843,17 @@ pub fn BoothForm(
                     vec![
                         TabItem {
                             id: "basic-settings".to_string(),
-                            label: t!("booth.tabs.basic_settings")(),
+                            label: Signal::derive(|| t!("booth.tabs.basic_settings")()),
                             has_error: basic_tab_has_errors,
                         },
                         TabItem {
                             id: "validation-rules".to_string(),
-                            label: t!("booth.tabs.validation_rules")(),
+                            label: Signal::derive(|| t!("booth.tabs.validation_rules")()),
                             has_error: validation_tab_has_errors,
                         },
                         TabItem {
                             id: "vendor-omissions".to_string(),
-                            label: t!("booth.tabs.vendor_omissions")(),
+                            label: Signal::derive(|| t!("booth.tabs.vendor_omissions")()),
                             has_error: omission_tab_has_errors,
                         },
                     ]
