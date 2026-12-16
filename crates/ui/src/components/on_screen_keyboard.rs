@@ -30,12 +30,12 @@ pub fn OnScreenKeyboard(
     let clear_label = t!("common.clear");
     view! {
         <Show when=move || is_visible.get()>
-            <div class="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-4 shadow-xl ring-1 ring-slate-200/60">
-                <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-3 sm:p-4 shadow-xl ring-1 ring-slate-200/60">
+                <div class="space-y-3 sm:space-y-4">
                     <div class="grid grid-cols-4 gap-2">
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="7"
                             on:click={
                                 let on_key = on_key.clone();
@@ -46,7 +46,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="8"
                             on:click={
                                 let on_key = on_key.clone();
@@ -57,7 +57,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="9"
                             on:click={
                                 let on_key = on_key.clone();
@@ -68,7 +68,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="row-span-2 min-h-14 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            class="row-span-2 min-h-12 sm:min-h-14 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500"
                             aria-label=backspace_label
                             on:click={
                                 let on_key = on_key.clone();
@@ -79,7 +79,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="4"
                             on:click={
                                 let on_key = on_key.clone();
@@ -90,7 +90,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="5"
                             on:click={
                                 let on_key = on_key.clone();
@@ -101,7 +101,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="6"
                             on:click={
                                 let on_key = on_key.clone();
@@ -112,7 +112,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="1"
                             on:click={
                                 let on_key = on_key.clone();
@@ -123,7 +123,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="2"
                             on:click={
                                 let on_key = on_key.clone();
@@ -134,7 +134,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="3"
                             on:click={
                                 let on_key = on_key.clone();
@@ -145,7 +145,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="row-span-2 min-h-14 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-900 transition hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                            class="row-span-2 min-h-12 sm:min-h-14 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-900 transition hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-500"
                             title=clear_label
                             aria-label=clear_label
                             on:click={
@@ -158,7 +158,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="col-span-2 min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="col-span-2 min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label="0"
                             on:click={
                                 let on_key = on_key.clone();
@@ -169,7 +169,7 @@ pub fn OnScreenKeyboard(
                         </button>
                         <button
                             type="button"
-                            class="min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            class="min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                             aria-label=decimal_label
                             on:click={
                                 let on_key = on_key.clone();

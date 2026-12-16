@@ -47,10 +47,10 @@ pub fn Pagination(
     let total_pages = Memo::new(move |_| compute_total_pages(total_items.get(), page_size.get()));
 
     view! {
-        <div class="flex items-center justify-end gap-4 py-3">
+        <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 py-3">
             {/* Page size selector (if enabled) */}
             <Show when=move || show_page_size_selector>
-                <div class="flex items-center gap-2 text-sm text-gray-700">
+                <div class="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
                     <label for="page-size-select" class="text-gray-600">
                         {move || t!(format!("{}.per_page_label", translation_prefix).as_str())()}
                     </label>
@@ -79,7 +79,7 @@ pub fn Pagination(
             </Show>
 
             {/* Page info */}
-            <div class="flex items-center gap-2 text-sm text-gray-700">
+            <div class="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
                 <span>{move || {
                     let current = current_page.get() + 1;
                     let total = total_pages.get();
