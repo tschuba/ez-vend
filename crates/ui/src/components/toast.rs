@@ -74,7 +74,7 @@ impl ToastContext {
         toast_type: ToastType,
         duration_ms: u32,
     ) {
-        let id = self.next_id.get();
+        let id = self.next_id.get_untracked();
         self.next_id.update(|n| *n += 1);
 
         let toast = Toast {
