@@ -467,8 +467,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                                                     );
                                                                 }
                                                                 class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation"
-                                                                title={t!("booth.select_as_current_button")()}
-                                                                aria-label={t!("booth.select_as_current_button")()}
+                                                                title=move || t!("booth.select_as_current_button")()
+                                                                aria-label=move || t!("booth.select_as_current_button")()
                                                             >
                                                                 <Icon icon=LuStar class="h-5 w-5" />
                                                             </button>
@@ -477,8 +477,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                                 >
                                                     <span
                                                         class="inline-flex h-11 w-11 items-center justify-center text-blue-600"
-                                                        title={t!("booth.is_current_booth")()}
-                                                        aria-label={t!("booth.is_current_booth")()}
+                                                        title=move || t!("booth.is_current_booth")()
+                                                        aria-label=move || t!("booth.is_current_booth")()
                                                     >
                                                         <Icon icon=LuStar class="h-5 w-5 fill-current" />
                                                     </span>
@@ -488,11 +488,11 @@ pub fn BoothReportPage() -> impl IntoView {
                                                 variant=ButtonVariant::Secondary
                                                 on_click=Box::new(go_back_to_list)
                                                 class="min-h-11 min-w-11".to_string()
-                                                title=t!("common.back")()
+                                                title=Signal::derive(move || t!("common.back")())
                                                 aria_label=t!("common.back")()
                                             >
                                                 <Icon icon=LuArrowLeft class="h-5 w-5 sm:mr-2" />
-                                                <span class="hidden sm:inline">{t!("common.back")()}</span>
+                                                <span class="hidden sm:inline">{move || t!("common.back")()}</span>
                                             </Button>
                                         </div>
                                     </div>
@@ -506,8 +506,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                                 type="button"
                                                 on:click=move |_| go_to_edit()
                                                 class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation"
-                                                title={t!("booth.edit_button")()}
-                                                aria-label={t!("booth.edit_button")()}
+                                                title=move || t!("booth.edit_button")()
+                                                aria-label=move || t!("booth.edit_button")()
                                             >
                                                 <Icon icon=LuPenSquare class="h-5 w-5" />
                                             </button>
@@ -516,8 +516,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                             type="button"
                                             on:click=move |_| set_show_copy_modal.set(true)
                                             class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation"
-                                            title={t!("booth.copy_button")()}
-                                            aria-label={t!("booth.copy_button")()}
+                                            title=move || t!("booth.copy_button")()
+                                            aria-label=move || t!("booth.copy_button")()
                                         >
                                             <Icon icon=LuCopy class="h-5 w-5" />
                                         </button>
@@ -526,8 +526,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                             type="button"
                                             on:click=handle_print
                                             class="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-2 sm:px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation"
-                                            title={t!("report.print_report")()}
-                                            aria-label={t!("report.print_report")()}
+                                            title=move || t!("report.print_report")()
+                                            aria-label=move || t!("report.print_report")()
                                         >
                                             <Icon icon=LuPrinter class="h-4 w-4" />
                                             <span class="hidden sm:inline">{t!("report.print_report")}</span>
@@ -537,8 +537,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                                 type="button"
                                                 on:click=move |_| set_show_archive_modal.set(true)
                                                 class="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-lg text-amber-700 transition-colors hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 touch-manipulation"
-                                                title={t!("archive.archive_button")()}
-                                                aria-label={t!("archive.archive_button")()}
+                                                title=move || t!("archive.archive_button")()
+                                                aria-label=move || t!("archive.archive_button")()
                                             >
                                                 <Icon icon=LuArchive class="h-5 w-5" />
                                             </button>
@@ -550,8 +550,8 @@ pub fn BoothReportPage() -> impl IntoView {
                                                 let base = "inline-flex h-11 w-11 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 touch-manipulation";
                                                 if is_archived { format!("ml-auto {base}") } else { base.to_string() }
                                             }
-                                            title={t!("booth.delete_button")()}
-                                            aria-label={t!("booth.delete_button")()}
+                                            title=move || t!("booth.delete_button")()
+                                            aria-label=move || t!("booth.delete_button")()
                                         >
                                             <Icon icon=LuTrash2 class="h-5 w-5" />
                                         </button>
@@ -609,14 +609,14 @@ pub fn BoothReportPage() -> impl IntoView {
                                                         on_click=Box::new(move || set_show_copy_modal.set(false))
                                                         variant=ButtonVariant::Secondary
                                                     >
-                                                        {t!("common.cancel")()}
+                                                        {move || t!("common.cancel")()}
                                                     </Button>
                                                     <Button
                                                         variant=ButtonVariant::Primary
                                                         button_type="submit".to_string()
                                                         form="copy-booth-form".to_string()
                                                     >
-                                                        {t!("booth.copy_confirm")()}
+                                                        {move || t!("booth.copy_confirm")()}
                                                     </Button>
                                                 </div>
                                             }
@@ -699,7 +699,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                                         </p>
                                                         <input
                                                             class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
-                                                            placeholder=t!("booth.delete_modal.placeholder")()
+                                                            placeholder=move || t!("booth.delete_modal.placeholder")()
                                                             value=move || delete_confirmation_input.get()
                                                             node_ref=delete_confirmation_ref
                                                             on:input=move |ev| {

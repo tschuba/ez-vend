@@ -78,20 +78,21 @@ pub fn CopyBoothDialog(
         }
     };
 
-    let source_date = format_date(source_booth.date, locale.get());
+    let source_booth_date = source_booth.date;
+    let source_date = move || format_date(source_booth_date, locale.get());
     let is_direct_sale = source_booth.booth_type == BoothType::DirectSale;
 
     view! {
         <div class="space-y-6">
             <div class="rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-                <p class="font-medium">{t!("booth.copy_source_label")()}</p>
+                <p class="font-medium">{move || t!("booth.copy_source_label")()}</p>
                 <p class="flex flex-wrap items-center gap-2">
                     {source_booth.description.clone()}
                     <span class="rounded bg-white px-1.5 py-0.5 text-xs font-medium text-blue-700">
-                        {if is_direct_sale { t!("booth.type_direct_sale")() } else { t!("booth.type_third_party_sale")() }}
+                        {move || if is_direct_sale { t!("booth.type_direct_sale")() } else { t!("booth.type_third_party_sale")() }}
                     </span>
                 </p>
-                <p>{t!("booth.date_prefix")} " " {source_date}</p>
+                <p>{move || t!("booth.date_prefix")()} " " {source_date}</p>
             </div>
 
             <form
@@ -102,24 +103,30 @@ pub fn CopyBoothDialog(
                     validate_and_submit();
                 }
             >
-                <Input
-                    node_ref=description_input_ref
-                    autofocus=autofocus_description
-                    select_on_focus=autofocus_description
-                    value=description
-                    label=t!("booth.description_label")()
-                    placeholder=t!("booth.description_placeholder")()
-                    required=true
-                    error=description_error
-                />
+                {move || view! {
+                    <Input
+                        node_ref=description_input_ref
+                        autofocus=autofocus_description
+                        select_on_focus=autofocus_description
+                        value=description
+                        id="copy-booth-description"
+                        name="description"
+                        label=t!("booth.description_label")()
+                        placeholder=t!("booth.description_placeholder")()
+                        required=true
+                        error=description_error
+                    />
 
-                <Input
-                    value=date
-                    input_type=InputType::Date
-                    label=t!("booth.date_label")()
-                    required=true
-                    error=date_error
-                />
+                    <Input
+                        value=date
+                        input_type=InputType::Date
+                        id="copy-booth-date"
+                        name="date"
+                        label=t!("booth.date_label")()
+                        required=true
+                        error=date_error
+                    />
+                }}
             </form>
         </div>
     }

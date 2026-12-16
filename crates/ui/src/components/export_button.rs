@@ -66,8 +66,8 @@ pub fn ExportButton(scope: ExportScope) -> impl IntoView {
             on:click=handle_trigger_click
             disabled=move || is_exporting.get()
             class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 touch-manipulation"
-            title={trigger_label()}
-            aria-label={trigger_label()}
+            title=trigger_label
+            aria-label=trigger_label
         >
             {move || if is_exporting.get() {
                 view! { <SpinnerIcon class="h-5 w-5 animate-spin".to_string() /> }.into_any()
@@ -90,8 +90,8 @@ pub fn ExportButton(scope: ExportScope) -> impl IntoView {
                         handle_export_action.with_value(|handler| handler());
                     }
                 >
-                    <p class="text-base font-semibold text-gray-900">{t!("backup.export_booth")()}</p>
-                    <p class="mt-1 text-sm text-gray-500">{t!("backup.export_booth_description")()}</p>
+                    <p class="text-base font-semibold text-gray-900">{move || t!("backup.export_booth")()}</p>
+                    <p class="mt-1 text-sm text-gray-500">{move || t!("backup.export_booth_description")()}</p>
                 </button>
                 <Show when=move || share_supported>
                     <button
@@ -102,8 +102,8 @@ pub fn ExportButton(scope: ExportScope) -> impl IntoView {
                             handle_share_action.with_value(|handler| handler());
                         }
                     >
-                        <p class="text-base font-semibold text-gray-900">{t!("backup.share_booth")()}</p>
-                        <p class="mt-1 text-sm text-gray-500">{t!("backup.share_booth_description")()}</p>
+                        <p class="text-base font-semibold text-gray-900">{move || t!("backup.share_booth")()}</p>
+                        <p class="mt-1 text-sm text-gray-500">{move || t!("backup.share_booth_description")()}</p>
                     </button>
                 </Show>
             </div>
