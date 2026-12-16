@@ -29,7 +29,8 @@ use domain::models::BoothType;
 use domain::validation::{validate_amount_matches_step, validate_vendor_id};
 use leptos::html;
 use leptos::leptos_dom::helpers::{
-    set_timeout, window_event_listener_untyped, WindowListenerHandle,
+    set_timeout, set_timeout_with_handle, window_event_listener_untyped, TimeoutHandle,
+    WindowListenerHandle,
 };
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -92,6 +93,8 @@ const LEGACY_CHECKOUT_DRAFT_STORAGE_KEY: &str = "ez-vend-checkout-draft";
 const CHECKOUT_KEYBOARD_VISIBLE_STORAGE_KEY: &str = "ez-vend-checkout-keyboard-visible";
 const CHECKOUT_ERROR_SOUND_ENABLED_STORAGE_KEY: &str = "ez-vend-checkout-error-sound-enabled";
 const HIDE_PRODUCT_GROUP_TITLES_STORAGE_KEY: &str = "ez-vend-hide-product-group-titles";
+const DELETE_CONFIRM_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+type ArmedGuards = ([WindowListenerHandle; 2], Option<TimeoutHandle>);
 const MAX_ITEM_AMOUNT: Decimal = Decimal::from_parts(1_000_000, 0, 0, false, 0);
 // Above this fraction of the viewport height, the register card gets its own column
 // (and, for DirectSale + ProductButtons, becomes sticky/full-height) instead of
@@ -2091,9 +2094,13 @@ pub fn CheckoutPage() -> impl IntoView {
     // true = next keypress replaces the pre-filled value
     let qty_modal_replace: RwSignal<bool> = RwSignal::new(false);
 
-    // Disarm on pointerdown outside the armed entry or on Escape. The event is not
-    // swallowed, so the underlying action (e.g. product tile) still runs.
-    Effect::<LocalStorage>::new(move |prev: Option<Option<[WindowListenerHandle; 2]>>| {
+    // Disarm on pointerdown outside the armed entry, on Escape, or 5 s after the
+    // inline delete confirmation appears. The event is not swallowed, so the
+    // underlying action (e.g. product tile) still runs.
+    Effect::<LocalStorage>::new(move |prev: Option<Option<ArmedGuards>>| {
+        if let Some(Some((_, Some(timer)))) = &prev {
+            timer.clear();
+        }
         drop(prev);
         if armed_product_id.get().is_none() && item_delete_signal.get().is_none() {
             return None;
@@ -2121,7 +2128,10 @@ pub fn CheckoutPage() -> impl IntoView {
                 disarm();
             }
         });
-        Some([pointer, key])
+        let timer = item_delete_signal
+            .get_untracked()
+            .and_then(|_| set_timeout_with_handle(disarm, DELETE_CONFIRM_TIMEOUT).ok());
+        Some(([pointer, key], timer))
     });
 
     // Bring the inline controls into view when an entry gets armed (not on qty changes).
