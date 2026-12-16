@@ -66,6 +66,12 @@ pub fn Input(
     /// Whether to select the input contents after focusing
     #[prop(optional)]
     select_on_focus: Option<bool>,
+    /// Element id; also links the visible label to the input
+    #[prop(optional, into)]
+    id: Option<String>,
+    /// Form field name
+    #[prop(optional, into)]
+    name: Option<String>,
 ) -> impl IntoView {
     let input_type = input_type.unwrap_or(InputType::Text);
     let disabled = disabled.unwrap_or(false);
@@ -113,13 +119,15 @@ pub fn Input(
     view! {
         <div class="w-full">
             {label.map(|l| view! {
-                <label class="block text-sm font-medium text-gray-700 mb-1">
+                <label for=id.clone() class="block text-sm font-medium text-gray-700 mb-1">
                     {l}
                     {if required { " *" } else { "" }}
                 </label>
             })}
             <input
                 node_ref=input_ref
+                id=id
+                name=name
                 type=input_type.as_str()
                 class=combined_classes
                 placeholder=placeholder.unwrap_or_default()

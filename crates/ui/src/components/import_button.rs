@@ -440,6 +440,8 @@ pub fn ImportButton(
             <input
                 node_ref=input_ref
                 type="file"
+                name="import_file"
+                aria-label=t!("backup.import")()
                 accept="application/json,.json"
                 class="hidden"
                 multiple
