@@ -34,6 +34,13 @@ Produkten, als dass sie auf einen Bildschirm passen.
 - [ ] Gruppe mit Produkten und bereits verkauftes Produkt: Löschen deaktiviert, Grund als Text sichtbar.
 - [ ] Reihenfolge und Gruppenzuordnung bleiben nach Neuladen erhalten.
 
+## Direktverkauf anlegen (Produkte im Dialog)
+
+- [ ] Neue Veranstaltung → Direktverkauf → Tab „Produkte“ zeigt „+ Neue Gruppe“; Gruppen und Produkte lassen sich bereits vor dem Speichern anlegen, bearbeiten und löschen.
+- [ ] Speichern legt Veranstaltung, Gruppen und Produkte gemeinsam an; die Veranstaltung zeigt danach dieselben Gruppen und Produkte.
+- [ ] Abbrechen oder Schließen nach dem Anlegen von Gruppen/Produkten hinterlässt nichts (kein neues Event, keine Gruppen/Produkte); erneutes Öffnen startet leer.
+- [ ] Wechsel zu „Fremdverkauf“ und zurück bzw. neues Öffnen des Dialogs übernimmt keine Produkte aus einem früheren Versuch.
+
 ## Checkout
 
 - [ ] Produktraster im Checkout unverändert (3 Spalten, Tap = Kauf, Long-Press = Mengen-Modal, Bestands-Badge).

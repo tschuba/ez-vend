@@ -442,6 +442,9 @@ pub fn BoothForm(
     /// Booth id for edit mode (None in create mode — products tab is inactive)
     #[prop(optional)]
     booth_id: Option<BoothId>,
+    /// Create mode: in-memory products, saved by the caller together with the booth
+    #[prop(optional_no_strip)]
+    product_draft: Option<ProductDraft>,
     /// Callback when form is submitted
     on_submit: impl Fn(BoothFormData) + 'static,
 ) -> impl IntoView {
@@ -863,7 +866,7 @@ pub fn BoothForm(
                     {move || {
                         let bt = booth_type.get();
                         let show = bt == BoothType::DirectSale
-                            && booth_id.is_some()
+                            && (booth_id.is_some() || product_draft.is_some())
                             && total_products.get() == 0;
                         show.then(|| view! {
                             <div class="mb-3 rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
@@ -1035,6 +1038,14 @@ pub fn BoothForm(
                                             <ProductConfigTab
                                                 booth_id=bid
                                                 total_products_out=total_products
+                                            />
+                                        }.into_any()
+                                    } else if let Some(draft) = product_draft {
+                                        view! {
+                                            <ProductConfigTab
+                                                booth_id=draft.booth_id
+                                                total_products_out=total_products
+                                                draft=draft
                                             />
                                         }.into_any()
                                     } else {
