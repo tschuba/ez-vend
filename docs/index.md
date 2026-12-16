@@ -31,10 +31,10 @@ The app runs entirely in your browser via WebAssembly — no installation needed
 
 ## Validation
 
-- [Validation Workflow](validation/VALIDATION_WORKFLOW.md)
-- [Safari Validation Checklist](validation/SAFARI_VALIDATION_CHECKLIST.md)
-- [Phase 2 Milestone 2 Validation Results](validation/PHASE2_M2_VALIDATION_RESULTS.md)
-- [Bilingual UAT Execution Plan](validation/UAT_Ausfuehrungsplan_DE_EN.html)
+- [Validation overview](validation/index.md)
+- [Checkout UX validation](validation/CHECKOUT_UX_VALIDATION.md)
+- [Product tiles validation](validation/PRODUCT_TILES_VALIDATION.md)
+- [Backup status popup validation](validation/BACKUP_STATUS_POPUP_VALIDATION.md)
 
 ## Technical Documentation
 

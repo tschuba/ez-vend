@@ -15,9 +15,8 @@ This file gives coding agents the repo-specific rules and commands needed to wor
 
 - `README.md` for product scope, build flow, and delivery expectations.
 - `TESTING.md` for unit, browser, and manual validation details.
-- `docs/validation/VALIDATION_WORKFLOW.md` for when manual validation is required.
 - `docs/BRANCH_STRATEGY.md` for branch naming, PR expectations, and squash-merge policy.
-- `docs/validation/SAFARI_VALIDATION_CHECKLIST.md` and `docs/validation/UAT_Ausfuehrungsplan_DE_EN.html` for manual operator validation.
+- `docs/validation/` for manual operator validation checklists (e.g. `CHECKOUT_UX_VALIDATION.md`, `PRODUCT_TILES_VALIDATION.md`, `Rauchtest_DE.html`, `Testsitzungs_Leitfaden_DE.html`).
 - `docs/UI_STYLE_GUIDE.md` for UI conventions (touch targets, etc.).
 
 ## Setup Prerequisites

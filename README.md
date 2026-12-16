@@ -132,9 +132,8 @@ See [docs/redesign/05_STATUS.md](docs/redesign/05_STATUS.md) for the broader imp
 
 ### Validation and Workflow
 
-- [Validation Workflow](docs/validation/VALIDATION_WORKFLOW.md)
-- [Safari Validation Checklist](docs/validation/SAFARI_VALIDATION_CHECKLIST.md)
-- [Bilingual UAT Execution Plan](docs/validation/UAT_Ausfuehrungsplan_DE_EN.html)
+- [Testing Guide](TESTING.md)
+- [Manual validation checklists](docs/validation/)
 - [Branch Strategy](docs/BRANCH_STRATEGY.md)
 
 ### Technical and Planning Docs
@@ -197,11 +196,11 @@ Recommended validation commands:
 
 Manual validation assets:
 
-- `docs/validation/SAFARI_VALIDATION_CHECKLIST.md`
-- `docs/validation/UAT_Ausfuehrungsplan_DE_EN.html`
-- `docs/validation/PHASE2_M2_VALIDATION_RESULTS.md`
+- `docs/validation/Rauchtest_DE.html` - pre-session smoke test (Safari and general)
+- `docs/validation/Testsitzungs_Leitfaden_DE.html` - multi-device test session guide
+- `docs/validation/CHECKOUT_UX_VALIDATION.md`, `PRODUCT_TILES_VALIDATION.md`, `BACKUP_STATUS_POPUP_VALIDATION.md` - per-feature checklists
 
-For when to use which artifact, see [docs/validation/VALIDATION_WORKFLOW.md](docs/validation/VALIDATION_WORKFLOW.md).
+See [TESTING.md](TESTING.md) for when each applies.
 
 ## Releases
 

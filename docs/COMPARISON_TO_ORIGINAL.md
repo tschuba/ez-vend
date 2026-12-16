@@ -73,7 +73,6 @@ This is a more guided workflow than copying database files manually.
 Read more:
 
 - [Data Backup Guide](user-guides/DATA_BACKUP_GUIDE.md)
-- [Validation Workflow](validation/VALIDATION_WORKFLOW.md)
 
 ## 4. Reporting and Printing
 
@@ -122,7 +121,7 @@ Read more:
 
 - [Data Backup Guide](user-guides/DATA_BACKUP_GUIDE.md)
 - [Multi-Device Booth Merge Guide](user-guides/MULTI_DEVICE_MERGE_GUIDE.md)
-- [Safari Validation Checklist](validation/SAFARI_VALIDATION_CHECKLIST.md)
+- [Validation checklists](validation/index.md)
 
 ## Features Not Yet Available
 
@@ -153,7 +152,7 @@ If your team already knows the original app, the most important adjustments are:
 2. [Data Backup Guide](user-guides/DATA_BACKUP_GUIDE.md)
 3. [Multi-Device Booth Merge Guide](user-guides/MULTI_DEVICE_MERGE_GUIDE.md)
 4. [Fee Calculation Guide](user-guides/FEE_CALCULATION.md)
-5. [Validation Workflow](validation/VALIDATION_WORKFLOW.md)
+5. [Validation checklists](validation/index.md)
 
 ## Want the Technical Backstory?
 
