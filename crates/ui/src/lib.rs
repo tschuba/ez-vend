@@ -232,7 +232,7 @@ pub fn App() -> impl IntoView {
                                         )
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="hover:underline hover:text-gray-900"
+                                        class="inline-block py-3 -my-3 touch-manipulation hover:underline hover:text-gray-900"
                                     >
                                         {format!("v{}", settings_support::APP_VERSION)}
                                     </a>

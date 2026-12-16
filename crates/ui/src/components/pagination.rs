@@ -64,7 +64,7 @@ pub fn Pagination(
                     </label>
                     <select
                         id=page_size_select_id.clone()
-                        class="px-2 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                        class="min-h-[44px] px-2 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
                         on:change=move |ev| {
                             let value = event_target_value(&ev);
                             if let Ok(size) = value.parse::<usize>() {

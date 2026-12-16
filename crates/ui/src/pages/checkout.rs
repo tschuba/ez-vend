@@ -2785,7 +2785,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                                         id="checkout-vendor-id"
                                                         name="vendor_id"
                                                         class={move || format!(
-                                                            "w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
+                                                            "w-full min-h-[44px] px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
                                                             if form_data.get().vendor_error.is_some() {
                                                                 "border-red-500 focus:ring-red-500"
                                                             } else {
@@ -2957,7 +2957,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                                             id="checkout-amount"
                                                             name="amount"
                                                             class={move || format!(
-                                                                "flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
+                                                                "flex-1 min-h-[44px] px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 {}",
                                                                 if form_data.get().amount_error.is_some() {
                                                                     "border-red-500 focus:ring-red-500"
                                                                 } else {
@@ -3419,7 +3419,7 @@ pub fn CheckoutPage() -> impl IntoView {
                         }}
                     </p>
                     <input
-                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 border-gray-300"
+                        class="w-full min-h-[44px] px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 border-gray-300"
                         placeholder=t!("checkout.delete_modal.placeholder")()
                         value=move || delete_confirmation_input.get()
                         node_ref=delete_confirmation_ref
