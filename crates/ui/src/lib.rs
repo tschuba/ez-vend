@@ -33,6 +33,8 @@ fn is_booths_path(pathname: &str, base: &str) -> bool {
     path == "/booths" || path.starts_with("/booths/")
 }
 
+#[cfg(test)]
+mod async_context_guard_tests;
 mod audio;
 mod booth_ordering;
 mod components;
