@@ -16,7 +16,7 @@ pub fn CheckoutActionRow(
         <div class="flex gap-2">
             <button
                 type="button"
-                class="flex-[3] min-h-14 rounded-xl border border-emerald-600 bg-emerald-500 text-lg font-semibold text-white transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                class="flex-[3] min-h-12 sm:min-h-14 rounded-xl border border-emerald-600 bg-emerald-500 text-lg font-semibold text-white transition hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 title=add_label
                 aria-label=add_label
                 on:mousedown=move |ev| ev.prevent_default()
@@ -27,7 +27,7 @@ pub fn CheckoutActionRow(
             <button
                 type="button"
                 disabled=move || !can_repeat.get()
-                class="flex-1 min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+                class="flex-1 min-h-12 sm:min-h-14 rounded-xl border border-slate-200 bg-white text-lg font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
                 title=repeat_label
                 aria-label=repeat_label
                 on:mousedown=move |ev| ev.prevent_default()

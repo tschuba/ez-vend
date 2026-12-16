@@ -87,17 +87,17 @@ fn vendor_row_view(vs: &VendorBoothSummary, locale: RwSignal<crate::i18n::Locale
 
     view! {
         <tr class="hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm font-medium text-gray-900">{vendor_id_str}</td>
-            <td class="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
+            <td class="px-2 sm:px-4 py-3 text-sm font-medium text-gray-900 break-all">{vendor_id_str}</td>
+            <td class="px-2 sm:px-4 py-3 text-sm font-semibold text-gray-900 text-right">
                 {move || format_currency(net_payout, locale.get())}
             </td>
-            <td class="px-4 py-3 text-sm text-gray-700 text-right">
+            <td class="px-2 sm:px-4 py-3 text-sm text-gray-700 text-right">
                 {move || format_currency(gross_sales, locale.get())}
             </td>
-            <td class="px-4 py-3 text-sm text-gray-700 text-right">
+            <td class="px-2 sm:px-4 py-3 text-sm text-gray-700 text-right">
                 {move || format_currency(fees_due, locale.get())}
             </td>
-            <td class="px-4 py-3 text-sm text-gray-700 text-right">{item_count}</td>
+            <td class="px-2 sm:px-4 py-3 text-sm text-gray-700 text-right">{item_count}</td>
         </tr>
     }
     .into_any()
@@ -176,29 +176,29 @@ pub fn BoothSummaryDisplay(summary: BoothSummary) -> impl IntoView {
 
             // Stats grid — 3 tiles for DirectSale, 4 for ThirdPartySale
             <div class={if is_direct_sale {
-                "grid grid-cols-1 sm:grid-cols-3 gap-4"
+                "grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"
             } else {
-                "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+                "grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
             }}>
-                <div class="p-4 bg-blue-50 rounded-lg">
+                <div class="p-3 sm:p-4 bg-blue-50 rounded-lg">
                     <p class="text-sm text-gray-600">{t!("report.sales_total")}</p>
-                    <p class="text-2xl font-bold text-blue-600">
+                    <p class="text-xl sm:text-2xl font-bold text-blue-600">
                         {move || format_currency(total_revenue, locale.get())}
                     </p>
                 </div>
-                <div class="p-4 bg-green-50 rounded-lg">
+                <div class="p-3 sm:p-4 bg-green-50 rounded-lg">
                     <p class="text-sm text-gray-600">{t!("report.purchase_count")}</p>
-                    <p class="text-2xl font-bold text-green-600">{total_purchases}</p>
+                    <p class="text-xl sm:text-2xl font-bold text-green-600">{total_purchases}</p>
                 </div>
-                <div class="p-4 bg-orange-50 rounded-lg">
+                <div class="p-3 sm:p-4 bg-orange-50 rounded-lg">
                     <p class="text-sm text-gray-600">{t!("report.items")}</p>
-                    <p class="text-2xl font-bold text-orange-600">{total_items}</p>
+                    <p class="text-xl sm:text-2xl font-bold text-orange-600">{total_items}</p>
                 </div>
                 {if !is_direct_sale {
                     view! {
-                        <div class="p-4 bg-purple-50 rounded-lg">
+                        <div class="p-3 sm:p-4 bg-purple-50 rounded-lg">
                             <p class="text-sm text-gray-600">{t!("report.vendors_count")}</p>
-                            <p class="text-2xl font-bold text-purple-600">{unique_vendors}</p>
+                            <p class="text-xl sm:text-2xl font-bold text-purple-600">{unique_vendors}</p>
                         </div>
                     }.into_any()
                 } else {
@@ -310,19 +310,19 @@ pub fn BoothSummaryDisplay(summary: BoothSummary) -> impl IntoView {
                                 <table class="min-w-full divide-y divide-gray-200">
                                     <thead class="bg-gray-50">
                                         <tr>
-                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            <th class="px-2 sm:px-4 py-3 text-left text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-normal sm:tracking-wider">
                                                 {t!("report.vendor_id")}
                                             </th>
-                                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            <th class="px-2 sm:px-4 py-3 text-right text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-normal sm:tracking-wider">
                                                 {t!("report.net_payout")}
                                             </th>
-                                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            <th class="px-2 sm:px-4 py-3 text-right text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-normal sm:tracking-wider">
                                                 {t!("report.gross_sales")}
                                             </th>
-                                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            <th class="px-2 sm:px-4 py-3 text-right text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-normal sm:tracking-wider">
                                                 {t!("report.fees_due")}
                                             </th>
-                                            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            <th class="px-2 sm:px-4 py-3 text-right text-[11px] sm:text-xs font-medium text-gray-500 uppercase tracking-normal sm:tracking-wider">
                                                 {t!("report.item_count")}
                                             </th>
                                         </tr>
@@ -332,6 +332,7 @@ pub fn BoothSummaryDisplay(summary: BoothSummary) -> impl IntoView {
                                     </tbody>
                                 </table>
                             </div>
+                            <Show when=move || { total_vendors > page_size.get() }>
                             <div class="px-4 border-t border-gray-200 bg-white">
                                 <Pagination
                                     current_page=current_page
@@ -346,6 +347,7 @@ pub fn BoothSummaryDisplay(summary: BoothSummary) -> impl IntoView {
                                     show_page_size_selector=true
                                 />
                             </div>
+                            </Show>
                         </Show>
                     </div>
                 }.into_any()
@@ -538,11 +540,11 @@ pub fn PrintBoothSummary(
                             <table class="w-full border-collapse">
                                 <thead>
                                     <tr class="border-b-2 border-gray-800">
-                                        <th class="px-4 py-3 text-left font-bold">{t!("report.vendor_id")}</th>
-                                        <th class="px-4 py-3 text-right font-bold">{t!("report.net_payout")}</th>
-                                        <th class="px-4 py-3 text-right font-bold">{t!("report.gross_sales")}</th>
-                                        <th class="px-4 py-3 text-right font-bold">{t!("report.fees_due")}</th>
-                                        <th class="px-4 py-3 text-right font-bold">{t!("report.item_count")}</th>
+                                        <th class="px-2 sm:px-4 py-3 text-left font-bold">{t!("report.vendor_id")}</th>
+                                        <th class="px-2 sm:px-4 py-3 text-right font-bold">{t!("report.net_payout")}</th>
+                                        <th class="px-2 sm:px-4 py-3 text-right font-bold">{t!("report.gross_sales")}</th>
+                                        <th class="px-2 sm:px-4 py-3 text-right font-bold">{t!("report.fees_due")}</th>
+                                        <th class="px-2 sm:px-4 py-3 text-right font-bold">{t!("report.item_count")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>

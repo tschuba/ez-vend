@@ -66,9 +66,16 @@ Telefon-Breiten sind noch nicht im Fokus (siehe unten).
 
 - [ ] `trunk serve` baut nach Änderung einer Datei in `crates/ui/locales/` selbst neu (Inhaltsänderung, nicht nur `touch`).
 
+## Telefon (360 × 640 hochkant, 640 × 360 quer)
+
+- [ ] Checkout: Tastenfeld mit Aktionsreihe ist per Scrollen vollständig erreichbar, Tasten mindestens 48 px hoch.
+- [ ] Querformat (Höhe ≤ 480 px): Footer klebt nicht am unteren Rand, sondern steht am Seitenende und verdeckt keine Eingaben.
+- [ ] Bericht: Summen-Kacheln stehen zweispaltig statt einspaltig gestapelt.
+- [ ] Bericht, Fremdverkauf: Verkäufertabelle scrollt bei sehr langen IDs seitlich, die Seite selbst bleibt innerhalb der Breite.
+- [ ] Bericht: Seitenumschaltung unter der Tabelle erscheint nur bei mehr als einer Seite; die Umschaltung bricht auf schmalen Geräten sauber um.
+- [ ] Safari iOS: dieselben Punkte (Container-Queries ab Safari 16).
+
 ## Bewusst noch offen (Telefon)
 
-Nicht Teil dieser Checkliste, weil Telefon-Unterstützung noch nicht im Fokus ist:
-Footer-Überlappung auf kleinen Telefonen und im Querformat, Tastenfeld bei
-360 × 640 abgeschnitten, breite Verkäufertabelle im Bericht, gestapelte
-Summen-Kacheln.
+Weitere Telefon-Details sind noch nicht geprüft (z. B. Produktkacheln im
+Direktverkauf, Bearbeiten-Seite, Einstellungen).
