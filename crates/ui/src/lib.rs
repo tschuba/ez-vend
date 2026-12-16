@@ -184,7 +184,7 @@ pub fn App() -> impl IntoView {
                                             <button
                                                 type="button"
                                                 class="flex h-11 w-11 items-center justify-center rounded-full text-gray-700 transition-colors hover:bg-gray-100 hover:text-blue-600 touch-manipulation"
-                                                aria-label=t!("app.menu_button")()
+                                                aria-label=move || t!("app.menu_button")()
                                             >
                                                 <Icon icon=LuMenu class="h-6 w-6" />
                                             </button>
