@@ -179,7 +179,13 @@ enum LockAcquireError {
 }
 
 fn process_is_active(pid: u32) -> bool {
-    let mut system = System::new();
+    let mut system = match System::new() {
+        Ok(system) => system,
+        Err(err) => {
+            eprintln!("Warning: could not inspect running processes: {err}");
+            return false;
+        }
+    };
     system.refresh_processes(ProcessesToUpdate::All, true);
 
     system
