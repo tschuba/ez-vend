@@ -217,18 +217,62 @@ fn color_picker_button_class(c: TailwindColor, selected: TailwindColor) -> Strin
 const TILE_BASE: &str = "relative border-l-4 bg-white border border-gray-200 rounded-lg px-3 py-2 min-h-[64px] text-sm text-gray-800 flex flex-col items-center justify-center text-center select-none w-full touch-manipulation cursor-grab [-webkit-touch-callout:none]";
 const ADD_TILE_BASE: &str = "w-full min-h-[64px] rounded-lg border-2 border-dashed border-gray-300 text-2xl leading-none text-gray-400 hover:bg-gray-100 flex items-center justify-center select-none touch-manipulation";
 
+/// Groups and products for a booth that does not exist yet (create flow).
+///
+/// While a draft is passed to `ProductConfigTab`, nothing is read from or
+/// written to storage; the creator persists the draft together with the booth.
+#[derive(Clone, Copy)]
+pub struct ProductDraft {
+    pub booth_id: BoothId,
+    pub groups: RwSignal<Vec<ProductGroup>>,
+    pub products: RwSignal<Vec<Product>>,
+}
+
+impl ProductDraft {
+    pub fn new() -> Self {
+        Self {
+            booth_id: BoothId::new(),
+            groups: RwSignal::new(vec![]),
+            products: RwSignal::new(vec![]),
+        }
+    }
+}
+
+impl Default for ProductDraft {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[component]
 pub fn ProductConfigTab(
     booth_id: BoothId,
     /// Write total product count back to parent (for warning banner)
     total_products_out: RwSignal<usize>,
+    /// In-memory mode for a booth that is not saved yet
+    #[prop(optional)]
+    draft: Option<ProductDraft>,
 ) -> impl IntoView {
     let app_state = use_app_state();
     let locale = use_locale();
     let toast = use_toast();
 
-    let groups: RwSignal<Vec<ProductGroup>> = RwSignal::new(vec![]);
-    let products: RwSignal<Vec<Product>> = RwSignal::new(vec![]);
+    let in_memory = draft.is_some();
+    // Storage handle, or None while editing a draft
+    let persistence = move || {
+        if in_memory {
+            None
+        } else {
+            app_state.get_untracked()
+        }
+    };
+
+    let groups: RwSignal<Vec<ProductGroup>> = draft
+        .map(|d| d.groups)
+        .unwrap_or_else(|| RwSignal::new(vec![]));
+    let products: RwSignal<Vec<Product>> = draft
+        .map(|d| d.products)
+        .unwrap_or_else(|| RwSignal::new(vec![]));
     let locked_ids: RwSignal<HashSet<ProductId>> = RwSignal::new(HashSet::new());
     let data_version = RwSignal::new(0_u32);
 
@@ -239,6 +283,9 @@ pub fn ProductConfigTab(
 
     // Load groups + products + locked product ids
     Effect::new(move |_| {
+        if in_memory {
+            return;
+        }
         let _ = data_version.get();
         if let Some(Ok(state)) = app_state.get() {
             spawn_local(async move {
@@ -296,7 +343,7 @@ pub fn ProductConfigTab(
             g.sort_order = (i * 10) as u32;
         }
         groups.set(gs.clone());
-        if let Some(Ok(state)) = app_state.get_untracked() {
+        if let Some(Ok(state)) = persistence() {
             spawn_local(async move {
                 for g in &gs {
                     let _ = state.product_group_repository.save(g).await;
@@ -340,7 +387,7 @@ pub fn ProductConfigTab(
                 .into_iter()
                 .filter(|p| p.product_group_id == from_group || p.product_group_id == to_group)
                 .collect();
-            if let Some(Ok(state)) = app_state.get_untracked() {
+            if let Some(Ok(state)) = persistence() {
                 spawn_local(async move {
                     if let Err(e) = state.product_repository.save_many(&to_save).await {
                         products.set(previous);
@@ -431,7 +478,7 @@ pub fn ProductConfigTab(
             }
         };
         close_group_modal();
-        if let Some(Ok(state)) = app_state.get_untracked() {
+        if let Some(Ok(state)) = persistence() {
             spawn_local(async move {
                 let _ = state.product_group_repository.save(&group).await;
             });
@@ -448,7 +495,7 @@ pub fn ProductConfigTab(
         }
         close_group_modal();
         groups.update(|gs| gs.retain(|g| g.id != group_id));
-        if let Some(Ok(state)) = app_state.get_untracked() {
+        if let Some(Ok(state)) = persistence() {
             spawn_local(async move {
                 let _ = state
                     .product_group_repository
@@ -536,7 +583,7 @@ pub fn ProductConfigTab(
             None
         };
         close_product_modal();
-        if let (Some(product), Some(Ok(state))) = (product, app_state.get_untracked()) {
+        if let (Some(product), Some(Ok(state))) = (product, persistence()) {
             spawn_local(async move {
                 let _ = state.product_repository.save(&product).await;
             });
@@ -549,7 +596,7 @@ pub fn ProductConfigTab(
         }
         close_product_modal();
         products.update(|ps| ps.retain(|p| p.id != product_id));
-        if let Some(Ok(state)) = app_state.get_untracked() {
+        if let Some(Ok(state)) = persistence() {
             spawn_local(async move {
                 let _ = state
                     .product_repository

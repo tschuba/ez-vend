@@ -14,6 +14,7 @@ use crate::state::*;
 use crate::t;
 use domain::models::booth::Booth;
 use domain::models::{BoothId, BoothType, Vendor};
+use domain::services::create_booth_with_products;
 use leptos::leptos_dom::helpers::{window_event_listener_untyped, WindowListenerHandle};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -89,6 +90,14 @@ pub fn BoothListPage() -> impl IntoView {
         signal(std::collections::HashMap::<BoothId, usize>::new());
     let create_step = RwSignal::new(0_usize);
     let selected_create_type = RwSignal::new(BoothType::ThirdPartySale);
+    // In-memory groups/products for the booth being created; saved together with it
+    let create_draft: RwSignal<Option<ProductDraft>> = RwSignal::new(None);
+    // Signals must outlive the type-selection step that creates the draft
+    let page_owner = StoredValue::new_local(Owner::current());
+    let new_product_draft = move || match page_owner.get_value() {
+        Some(owner) => owner.with(ProductDraft::new),
+        None => ProductDraft::new(),
+    };
     let (duplicate_groups, set_duplicate_groups) = signal(Vec::<Vec<Booth>>::new());
     let (show_dedup_modal, set_show_dedup_modal) = signal(false);
     let (dedup_detail, set_dedup_detail) = signal(Vec::<(Vec<Booth>, Vec<Vec<Vendor>>)>::new());
@@ -216,62 +225,92 @@ pub fn BoothListPage() -> impl IntoView {
             spawn_local(async move {
                 if let Some(Ok(state)) = state_result {
                     match data.to_booth(locale) {
-                        Ok(booth) => match state
-                            .booth_service
-                            .create_configured_booth(booth.clone())
-                            .await
-                        {
-                            Ok(_) => {
-                                let is_direct_sale = booth.booth_type == BoothType::DirectSale;
-                                match state.booth_repository.find_all().await {
-                                    Ok(mut loaded_booths) => {
-                                        if loaded_booths.len() == 1 {
-                                            if !booth.is_archived() {
-                                                selected_booth.set(Some(booth.clone()));
+                        Ok(mut booth) => {
+                            // Use the id the product draft was built against
+                            let draft = create_draft
+                                .get_untracked()
+                                .filter(|_| booth.booth_type == BoothType::DirectSale);
+                            if let Some(draft) = draft {
+                                booth.id = draft.booth_id;
+                            }
+                            let result = match draft {
+                                Some(draft) => create_booth_with_products(
+                                    state.booth_repository.as_ref(),
+                                    state.product_group_repository.as_ref(),
+                                    state.product_repository.as_ref(),
+                                    &booth,
+                                    &draft.groups.get_untracked(),
+                                    &draft.products.get_untracked(),
+                                )
+                                .await
+                                .map(|_| booth.clone()),
+                                None => {
+                                    state
+                                        .booth_service
+                                        .create_configured_booth(booth.clone())
+                                        .await
+                                }
+                            };
+                            match result {
+                                Ok(_) => {
+                                    let is_direct_sale = booth.booth_type == BoothType::DirectSale;
+                                    match state.booth_repository.find_all().await {
+                                        Ok(mut loaded_booths) => {
+                                            if loaded_booths.len() == 1 {
+                                                if !booth.is_archived() {
+                                                    selected_booth.set(Some(booth.clone()));
+                                                }
+                                                toast.success(
+                                                    &translations
+                                                        .get_untracked()
+                                                        .get("booth.success.created_and_selected")
+                                                        .replace(
+                                                            "{description}",
+                                                            &booth.description,
+                                                        ),
+                                                );
+                                                if is_direct_sale {
+                                                    go_to_path(format!(
+                                                        "/booths/{}/edit?tab=1",
+                                                        booth.id
+                                                    ));
+                                                }
+                                            } else {
+                                                set_switch_target_booth.set(Some(booth.clone()));
+                                                set_show_switch_modal.set(true);
+                                                toast.success(
+                                                    &translations
+                                                        .get_untracked()
+                                                        .get("booth.success.created")
+                                                        .replace(
+                                                            "{description}",
+                                                            &booth.description,
+                                                        ),
+                                                );
                                             }
-                                            toast.success(
+
+                                            sort_booths(&mut loaded_booths);
+                                            set_booths.set(loaded_booths);
+                                        }
+                                        Err(_) => {
+                                            toast.error(
                                                 &translations
                                                     .get_untracked()
-                                                    .get("booth.success.created_and_selected")
-                                                    .replace("{description}", &booth.description),
-                                            );
-                                            if is_direct_sale {
-                                                go_to_path(format!(
-                                                    "/booths/{}/edit?tab=1",
-                                                    booth.id
-                                                ));
-                                            }
-                                        } else {
-                                            set_switch_target_booth.set(Some(booth.clone()));
-                                            set_show_switch_modal.set(true);
-                                            toast.success(
-                                                &translations
-                                                    .get_untracked()
-                                                    .get("booth.success.created")
-                                                    .replace("{description}", &booth.description),
+                                                    .get("booth.errors.load_failed"),
                                             );
                                         }
+                                    }
 
-                                        sort_booths(&mut loaded_booths);
-                                        set_booths.set(loaded_booths);
-                                    }
-                                    Err(_) => {
-                                        toast.error(
-                                            &translations
-                                                .get_untracked()
-                                                .get("booth.errors.load_failed"),
-                                        );
-                                    }
+                                    create_step.set(0);
+                                    create_draft.set(None);
+                                    set_show_create_modal.set(false);
+                                    booth_list_version.update(|v| *v += 1);
                                 }
-
-                                create_step.set(0);
-                                set_show_create_modal.set(false);
-                                booth_list_version.update(|v| *v += 1);
+                                Err(err) => {
+                                    toast.error(&translate_domain_error(&err));
+                                }
                             }
-                            Err(err) => {
-                                toast.error(&translate_domain_error(&err));
-                            }
-                        },
+                        }
                         Err(err) => {
                             toast.error(&translate_domain_error(&err));
                         }
@@ -616,6 +655,7 @@ pub fn BoothListPage() -> impl IntoView {
                         show=show_create_modal
                         on_close=move || {
                             create_step.set(0);
+                            create_draft.set(None);
                             set_show_create_modal.set(false);
                         }
                         title=Signal::derive(create_booth_title)
@@ -626,6 +666,7 @@ pub fn BoothListPage() -> impl IntoView {
                                     <Button
                                         on_click=Box::new(move || {
                                             create_step.set(0);
+                                            create_draft.set(None);
                                             set_show_create_modal.set(false);
                                         })
                                         variant=ButtonVariant::Secondary
@@ -663,6 +704,7 @@ pub fn BoothListPage() -> impl IntoView {
                                                         class="rounded-lg border-2 border-gray-200 p-6 text-left transition-colors hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                         on:click=move |_| {
                                                             selected_create_type.set(BoothType::DirectSale);
+                                                            create_draft.set(Some(new_product_draft()));
                                                             create_step.set(1);
                                                         }
                                                     >
@@ -678,6 +720,7 @@ pub fn BoothListPage() -> impl IntoView {
                                                         class="rounded-lg border-2 border-gray-200 p-6 text-left transition-colors hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                         on:click=move |_| {
                                                             selected_create_type.set(BoothType::ThirdPartySale);
+                                                            create_draft.set(Some(new_product_draft()));
                                                             create_step.set(1);
                                                         }
                                                     >
@@ -700,6 +743,7 @@ pub fn BoothListPage() -> impl IntoView {
                                                 form_id="create-booth-form".to_string()
                                                 autofocus_description=true
                                                 initial_data=initial_data
+                                                product_draft=create_draft.get_untracked()
                                                 on_submit=handle_create_booth
                                             />
                                         }.into_any()
