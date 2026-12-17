@@ -887,7 +887,7 @@ pub fn ProductConfigTab(
                 on_close=close_group_modal
                 title=group_modal_title
                 close_on_overlay_click=false
-                action_bar=view! {
+                action_bar=Box::new(move || view! {
                     <div class="contents">
                         {move || editing_group.get().map(|group_id| {
                             if group_delete_blocked() {
@@ -927,7 +927,7 @@ pub fn ProductConfigTab(
                             on:click=move |_| save_group()
                         >{move || t!("common.save")()}</button>
                     </div>
-                }.into_any()
+                }.into_any())
             >
                 <div class="space-y-3">
                     {move || view! {
@@ -968,7 +968,7 @@ pub fn ProductConfigTab(
                 on_close=close_product_modal
                 title=product_modal_title
                 close_on_overlay_click=false
-                action_bar=view! {
+                action_bar=Box::new(move || view! {
                     <div class="contents">
                         {move || editing_product.get().map(|product_id| {
                             if product_delete_blocked() {
@@ -1008,7 +1008,7 @@ pub fn ProductConfigTab(
                             on:click=move |_| save_product()
                         >{move || t!("common.save")()}</button>
                     </div>
-                }.into_any()
+                }.into_any())
             >
                 <div class="space-y-3">
                     {move || view! {

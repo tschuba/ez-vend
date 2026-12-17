@@ -521,7 +521,7 @@ pub fn SettingsPage() -> impl IntoView {
                         last_backup_at: diagnostics_snapshot
                             .and_then(|diagnostics| diagnostics.last_backup_at),
                         integrity_status: integrity_snapshot,
-                        recent_error_count: recent_error_count.get_untracked(),
+                        recent_error_count: recent_error_count.try_get_untracked().unwrap_or(0),
                         errors: all_errors,
                         archive_audit_events: state
                             .archive_service

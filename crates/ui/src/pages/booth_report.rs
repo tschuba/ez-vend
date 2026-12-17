@@ -35,7 +35,7 @@ fn confirmation_token_from_id_str(id: &str) -> String {
 }
 
 fn focus_and_select_input(input_ref: &NodeRef<html::Input>) {
-    if let Some(input) = input_ref.get() {
+    if let Some(input) = input_ref.try_get().flatten() {
         let _ = input.focus();
         input.select();
     }
@@ -164,7 +164,7 @@ pub fn BoothReportPage() -> impl IntoView {
             spawn_local(async move {
                 match state.report_service.generate_booth_summary(&id, None).await {
                     Ok(report) => {
-                        if booth.get_untracked().map(|b| b.id) == Some(id) {
+                        if booth.try_get_untracked().flatten().map(|b| b.id) == Some(id) {
                             set_summary.set(Some(report));
                         }
                     }
@@ -176,7 +176,7 @@ pub fn BoothReportPage() -> impl IntoView {
                         toast.error(error_msg);
                     }
                 }
-                if booth.get_untracked().map(|b| b.id) == Some(id) {
+                if booth.try_get_untracked().flatten().map(|b| b.id) == Some(id) {
                     set_is_loading_report.set(false);
                 }
             });
@@ -611,7 +611,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                         on_close=close_copy_modal
                                         title=Signal::derive(move || t!("booth.copy_title")())
                                         size=ModalSize::Medium
-                                        action_bar=
+                                        action_bar=Box::new(move ||
                                             view! {
                                                 <div class="contents">
                                                     <Button
@@ -629,7 +629,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                                     </Button>
                                                 </div>
                                             }
-                                            .into_any()
+                                            .into_any())
                                     >
                                         {move || show_copy_modal.get().then(|| {
                                             view! {
@@ -668,7 +668,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                             }
                                         })
                                         size=ModalSize::Medium
-                                        action_bar=
+                                        action_bar=Box::new(move ||
                                             view! {
                                                 <div class="contents">
                                                     <Show when=move || !is_checking_delete_requirements.get()>
@@ -688,7 +688,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                                     </Show>
                                                 </div>
                                             }
-                                            .into_any()
+                                            .into_any())
                                     >
                                         <Show
                                             when=move || is_checking_delete_requirements.get()

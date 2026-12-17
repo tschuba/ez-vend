@@ -399,7 +399,7 @@ pub fn ImportButton(
                     .replace("{resolved}", &combined.conflicts_resolved.to_string())
                     .replace("{skipped}", &combined.skipped_records.len().to_string());
                 toast.success(message);
-                close_modal_action.with_value(|close| close());
+                close_modal_action.try_with_value(|close| close());
             } else {
                 let message = tr
                     .get("backup.import_partial_success")
@@ -483,7 +483,7 @@ pub fn ImportButton(
                 on_close=move || close_modal_action.with_value(|close| close())
                 title=Signal::derive(move || t!("backup.import_review_title")())
                 size=ModalSize::Large
-                action_bar=
+                action_bar=Box::new(move ||
                     view! {
                         <div class="contents">
                             <Button
@@ -532,7 +532,7 @@ pub fn ImportButton(
                             </Show>
                         </div>
                     }
-                    .into_any()
+                    .into_any())
             >
                 <div class="space-y-4 text-gray-700">
                     <div class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm">

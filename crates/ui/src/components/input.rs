@@ -96,7 +96,7 @@ pub fn Input(
         let node_ref_for_focus = input_ref.clone();
         set_timeout(
             move || {
-                if let Some(input) = node_ref_for_focus.get() {
+                if let Some(input) = node_ref_for_focus.try_get().flatten() {
                     let _ = input.focus();
                     if select_on_focus {
                         let _ = input.select();
