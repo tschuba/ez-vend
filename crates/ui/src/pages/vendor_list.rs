@@ -1237,20 +1237,20 @@ fn VendorActionButtons(on_correct: Callback<()>, on_print: Callback<()>) -> impl
     view! {
         <button
             on:click=move |_| on_correct.run(())
-            title={t!("vendor.open_correction_editor")()}
-            aria-label={t!("vendor.open_correction_editor")()}
+            title={move || t!("vendor.open_correction_editor")()}
+            aria-label={move || t!("vendor.open_correction_editor")()}
             class="flex h-11 w-11 items-center justify-center rounded-md bg-indigo-600 text-white transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 touch-manipulation"
         >
-            <span class="sr-only">{t!("vendor.correction_action")()}</span>
+            <span class="sr-only">{move || t!("vendor.correction_action")()}</span>
             <Icon icon=LuPenSquare class="w-5 h-5" />
         </button>
         <button
             on:click=move |_| on_print.run(())
-            title={t!("vendor.print_report")()}
-            aria-label={t!("vendor.print_report")()}
+            title={move || t!("vendor.print_report")()}
+            aria-label={move || t!("vendor.print_report")()}
             class="flex h-11 w-11 items-center justify-center rounded-md bg-blue-600 text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 touch-manipulation"
         >
-            <span class="sr-only">{t!("vendor.print_report")()}</span>
+            <span class="sr-only">{move || t!("vendor.print_report")()}</span>
             <Icon icon=LuPrinter class="w-5 h-5" />
         </button>
     }
@@ -1303,13 +1303,13 @@ fn VendorDetailPanelContent(
                    panel's actual width instead of the viewport, since this
                    panel can sit in a half-width desktop column. */}
                 <div class="space-y-3 @container">
-                    <h4 class="sr-only">{t!("vendor.financial_summary")()}</h4>
+                    <h4 class="sr-only">{move || t!("vendor.financial_summary")()}</h4>
                     <div class="space-y-3">
                         {/* Individual fees side-by-side with plus indicator */}
                         <div class="flex items-center gap-2 flex-wrap @sm:flex-nowrap">
                             <div class="bg-white p-3 rounded shadow-sm flex-1 min-w-[120px]">
-                                <p class="text-xs text-gray-600">{t!("vendor.participation_fee")()}</p>
-                                <p class="text-lg font-semibold">{format_currency(report.participation_fee, locale.get())}</p>
+                                <p class="text-xs text-gray-600">{move || t!("vendor.participation_fee")()}</p>
+                                <p class="text-lg font-semibold">{move || format_currency(report.participation_fee, locale.get())}</p>
                             </div>
 
                             {/* Plus symbol */}
@@ -1320,8 +1320,8 @@ fn VendorDetailPanelContent(
                             </div>
 
                             <div class="bg-white p-3 rounded shadow-sm flex-1 min-w-[120px]">
-                                <p class="text-xs text-gray-600">{t!("vendor.sales_fee")()}</p>
-                                <p class="text-lg font-semibold">{format_currency(report.sales_fee, locale.get())}</p>
+                                <p class="text-xs text-gray-600">{move || t!("vendor.sales_fee")()}</p>
+                                <p class="text-lg font-semibold">{move || format_currency(report.sales_fee, locale.get())}</p>
                             </div>
                         </div>
 
@@ -1334,16 +1334,16 @@ fn VendorDetailPanelContent(
 
                         {/* Cumulative total with emphasis */}
                         <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-3 rounded shadow-md border-2 border-blue-500">
-                            <p class="text-xs text-gray-700 font-semibold">{t!("vendor.fees_due")()}</p>
-                            <p class="text-xl font-bold text-blue-700">{format_currency(report.participation_fee + report.sales_fee, locale.get())}</p>
-                            <p class="text-xs text-gray-600 mt-1">{t!("vendor.fees_sum_explanation")()}</p>
+                            <p class="text-xs text-gray-700 font-semibold">{move || t!("vendor.fees_due")()}</p>
+                            <p class="text-xl font-bold text-blue-700">{move || format_currency(report.participation_fee + report.sales_fee, locale.get())}</p>
+                            <p class="text-xs text-gray-600 mt-1">{move || t!("vendor.fees_sum_explanation")()}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Transactions — always its own row below the fees */}
                 <div class="space-y-3">
-                    <h4 class="sr-only">{t!("vendor.transaction_id")()}</h4>
+                    <h4 class="sr-only">{move || t!("vendor.transaction_id")()}</h4>
                     {/* Transactions list */}
                     <div class="bg-white p-3 rounded shadow-sm max-h-96 overflow-y-auto">
                         <div class="text-xs text-gray-600 space-y-2">
@@ -1358,14 +1358,14 @@ fn VendorDetailPanelContent(
                                         <div class="border-l-2 border-blue-400 pl-2 py-1">
                                             <div class="flex flex-col gap-1">
                                                 <span class="text-gray-500 text-xs break-all">
-                                                    {t!("vendor.transaction_id")()}{": "}{transaction_id.to_string()}
+                                                    {move || t!("vendor.transaction_id")()}{": "}{transaction_id.to_string()}
                                                 </span>
                                                 <div class="flex items-center justify-between gap-2">
                                                     <span class="text-xs text-gray-600">
-                                                        {item_count}{" "}{t!("vendor.items")()}
+                                                        {item_count}{" "}{move || t!("vendor.items")()}
                                                     </span>
                                                     <span class="text-gray-500 text-xs">{time_str}</span>
-                                                    <span class="font-medium">{format_currency(total, locale.get())}</span>
+                                                    <span class="font-medium">{move || format_currency(total, locale.get())}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -1403,7 +1403,7 @@ fn VendorCorrectionEditor(
     let locale = use_locale();
     let (desired_payout_input, set_desired_payout_input) = signal(format_decimal_for_input(
         report.total_revenue,
-        locale.get(),
+        locale.get_untracked(),
         2,
     ));
     let (note_input, set_note_input) =
@@ -1441,7 +1441,7 @@ fn VendorCorrectionEditor(
 
     view! {
         <div class="space-y-4">
-            <h4 class="text-sm font-semibold text-gray-800">{t!("vendor.correction_section_title")()}</h4>
+            <h4 class="text-sm font-semibold text-gray-800">{move || t!("vendor.correction_section_title")()}</h4>
 
             <div class="grid grid-cols-2 gap-2">
                 <button
@@ -1462,9 +1462,9 @@ fn VendorCorrectionEditor(
                         ));
                     }
                 >
-                    <span>{t!("vendor.correction_waive_participation_fee")()}</span>
+                    <span>{move || t!("vendor.correction_waive_participation_fee")()}</span>
                     <span class="block text-xs opacity-80">
-                        {format_currency(report.participation_fee, locale.get())}
+                        {move || format_currency(report.participation_fee, locale.get())}
                     </span>
                 </button>
                 <button
@@ -1485,9 +1485,9 @@ fn VendorCorrectionEditor(
                         ));
                     }
                 >
-                    <span>{t!("vendor.correction_waive_revenue_fee")()}</span>
+                    <span>{move || t!("vendor.correction_waive_revenue_fee")()}</span>
                     <span class="block text-xs opacity-80">
-                        {format_currency(report.sales_fee, locale.get())}
+                        {move || format_currency(report.sales_fee, locale.get())}
                     </span>
                 </button>
                 <button
@@ -1498,7 +1498,7 @@ fn VendorCorrectionEditor(
                         set_desired(Decimal::ZERO);
                     }
                 >
-                    {t!("vendor.correction_quick_set_zero")()}
+                    {move || t!("vendor.correction_quick_set_zero")()}
                 </button>
                 <button
                     class="min-h-[44px] rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
@@ -1515,17 +1515,17 @@ fn VendorCorrectionEditor(
                         set_note_input.set(String::new());
                     }
                 >
-                    {t!("vendor.correction_quick_reset")()}
+                    {move || t!("vendor.correction_quick_reset")()}
                 </button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div class="rounded-md bg-gray-50 p-3">
-                    <p class="text-xs text-gray-500">{t!("vendor.correction_auto_payout")()}</p>
-                    <p class="text-lg font-semibold">{format_currency(report.base_total_revenue, locale.get())}</p>
+                    <p class="text-xs text-gray-500">{move || t!("vendor.correction_auto_payout")()}</p>
+                    <p class="text-lg font-semibold">{move || format_currency(report.base_total_revenue, locale.get())}</p>
                 </div>
                 <div class="rounded-md bg-gray-50 p-3">
-                    <label class="text-xs text-gray-500">{t!("vendor.correction_desired_payout")()}</label>
+                    <label class="text-xs text-gray-500">{move || t!("vendor.correction_desired_payout")()}</label>
                     <input
                         class="mt-1 w-full min-h-[44px] rounded-md border border-gray-300 px-2 py-1 text-sm"
                         type="text"
@@ -1538,7 +1538,7 @@ fn VendorCorrectionEditor(
                     />
                 </div>
                 <div class="rounded-md bg-blue-50 p-3">
-                    <p class="text-xs text-gray-500">{t!("vendor.correction_delta")()}</p>
+                    <p class="text-xs text-gray-500">{move || t!("vendor.correction_delta")()}</p>
                     <p class="text-lg font-semibold text-blue-700">
                         {move || format_currency(computed_correction.get(), locale.get())}
                     </p>
@@ -1546,7 +1546,7 @@ fn VendorCorrectionEditor(
             </div>
 
             <div>
-                <label class="text-xs text-gray-500">{t!("vendor.correction_note")()}</label>
+                <label class="text-xs text-gray-500">{move || t!("vendor.correction_note")()}</label>
                 <textarea
                     class="mt-1 w-full min-h-[44px] rounded-md border border-gray-300 px-2 py-1 text-sm"
                     rows="2"
@@ -1556,7 +1556,7 @@ fn VendorCorrectionEditor(
             </div>
 
             <Show when=move || has_input_error.get()>
-                <p class="text-sm text-red-600">{t!("vendor.errors.invalid_correction_amount")()}</p>
+                <p class="text-sm text-red-600">{move || t!("vendor.errors.invalid_correction_amount")()}</p>
             </Show>
 
             <div class="flex justify-end">
@@ -1574,7 +1574,7 @@ fn VendorCorrectionEditor(
                         }
                     }
                 >
-                    {t!("vendor.correction_save")()}
+                    {move || t!("vendor.correction_save")()}
                 </button>
             </div>
         </div>
@@ -1605,7 +1605,7 @@ fn PrintVendorReports(reports: Vec<VendorReportData>) -> impl IntoView {
                                 <h1 class="text-2xl font-bold mb-1">{t!("vendor.report_title")}</h1>
                                 <div class="text-base">
                                     <p class="font-semibold">
-                                        {t!("vendor.id_label")()}{": "}{vendor_id.clone()}
+                                        {move || t!("vendor.id_label")()}{": "}{vendor_id.clone()}
                                     </p>
                                     <p class="text-sm text-gray-700">{booth_description.clone()}</p>
                                     <p class="text-sm text-gray-600">{booth_date.format("%d.%m.%Y").to_string()}</p>
