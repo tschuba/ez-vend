@@ -1381,6 +1381,20 @@ fn VendorDetailPanelContent(
 }
 
 // Reuse PrintVendorReports component from reports page
+/// True when the correction dialog differs from the automatic payout, so
+/// "reset" has something to undo. Unparseable input counts as a change.
+fn correction_editor_has_changes(
+    desired_payout_input: &str,
+    base_total_revenue: Decimal,
+    note: &str,
+    waive_active: bool,
+) -> bool {
+    let amount_differs = parse_decimal_input(desired_payout_input)
+        .map(|desired| desired != base_total_revenue)
+        .unwrap_or(true);
+    amount_differs || !note.trim().is_empty() || waive_active
+}
+
 #[component]
 fn VendorCorrectionEditor(
     report: VendorReportData,
@@ -1477,7 +1491,7 @@ fn VendorCorrectionEditor(
                     </span>
                 </button>
                 <button
-                    class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+                    class="min-h-[44px] rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
                     on:click=move |_| {
                         set_waive_participation.set(false);
                         set_waive_revenue.set(false);
@@ -1487,11 +1501,18 @@ fn VendorCorrectionEditor(
                     {t!("vendor.correction_quick_set_zero")()}
                 </button>
                 <button
-                    class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50"
+                    class="min-h-[44px] rounded-md border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                    disabled=move || !correction_editor_has_changes(
+                        &desired_payout_input.get(),
+                        report.base_total_revenue,
+                        &note_input.get(),
+                        waive_participation.get() || waive_revenue.get(),
+                    )
                     on:click=move |_| {
                         set_waive_participation.set(false);
                         set_waive_revenue.set(false);
                         set_desired(report.base_total_revenue);
+                        set_note_input.set(String::new());
                     }
                 >
                     {t!("vendor.correction_quick_reset")()}
@@ -1540,7 +1561,7 @@ fn VendorCorrectionEditor(
 
             <div class="flex justify-end">
                 <button
-                    class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    class="min-h-[44px] rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
                     disabled=move || has_input_error.get()
                     on:click=move |_| {
                         if let Ok(desired) = parse_decimal_input(&desired_payout_input.get()) {
@@ -1636,5 +1657,55 @@ fn PrintVendorReports(reports: Vec<VendorReportData>) -> impl IntoView {
                 })
                 .collect_view()}
         </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::correction_editor_has_changes;
+    use rust_decimal::Decimal;
+
+    fn base() -> Decimal {
+        Decimal::new(51950, 2)
+    }
+
+    #[test]
+    fn editor_has_no_changes_when_amount_matches_and_note_is_empty() {
+        assert!(!correction_editor_has_changes("519.50", base(), "", false));
+    }
+
+    #[test]
+    fn editor_has_changes_when_amount_differs() {
+        assert!(correction_editor_has_changes("500.00", base(), "", false));
+    }
+
+    #[test]
+    fn editor_has_changes_when_note_is_present() {
+        assert!(correction_editor_has_changes(
+            "519.50",
+            base(),
+            "Test",
+            false
+        ));
+    }
+
+    #[test]
+    fn editor_ignores_whitespace_only_note() {
+        assert!(!correction_editor_has_changes(
+            "519.50",
+            base(),
+            "  ",
+            false
+        ));
+    }
+
+    #[test]
+    fn editor_has_changes_when_a_fee_waiver_is_active() {
+        assert!(correction_editor_has_changes("519.50", base(), "", true));
+    }
+
+    #[test]
+    fn editor_treats_unparseable_amount_as_change() {
+        assert!(correction_editor_has_changes("abc", base(), "", false));
     }
 }

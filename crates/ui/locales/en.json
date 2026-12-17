@@ -357,7 +357,7 @@
     "correction_waive_participation_fee": "Waive participation fee",
     "correction_waive_revenue_fee": "Waive revenue fee",
     "correction_quick_set_zero": "Set payout to 0",
-    "correction_quick_reset": "Reset to automatic payout",
+    "correction_quick_reset": "Reset correction",
     "correction_auto_payout": "Automatic payout",
     "correction_desired_payout": "Desired payout",
     "correction_delta": "Correction amount",
