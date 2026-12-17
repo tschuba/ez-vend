@@ -14,7 +14,7 @@ correctness = "deny"
 suspicious = "deny"
 
 [workspace.package]
-version = "0.24.17"
+version = "0.24.18"
 edition = "2021"
 authors = ["ez-vend contributors"]
 license = "PolyForm-Noncommercial-1.0.0"

@@ -289,6 +289,11 @@ fn format_purchase_timestamp(timestamp: DateTime<Utc>, locale: Locale) -> String
 }
 
 /// Last valid page index for `total_count` items; keeps `page` when it is still in range.
+/// Enter and Space activate a `role="button"` element, matching native buttons.
+fn is_activation_key(key: &str) -> bool {
+    matches!(key, "Enter" | " ")
+}
+
 fn clamp_page(page: usize, total_count: usize, page_size: usize) -> usize {
     let last_page = total_count.saturating_sub(1) / page_size.max(1);
     page.min(last_page)
@@ -3184,9 +3189,20 @@ pub fn CheckoutPage() -> impl IntoView {
                                                                     ""
                                                                 }
                                                             )
+                                                            tabindex="0"
+                                                            role="button"
+                                                            aria-expanded=move || if expanded_purchase_id.get() == Some(purchase_id) { "true" } else { "false" }
+                                                            aria-controls=format!("purchase-details-{}", purchase_id_label)
                                                             on:click=move |e| {
                                                                 e.stop_propagation();
                                                                 handle_transaction_detail_click(purchase_id);
+                                                            }
+                                                            on:keydown=move |e| {
+                                                                if is_activation_key(&e.key()) {
+                                                                    e.prevent_default();
+                                                                    e.stop_propagation();
+                                                                    handle_transaction_detail_click(purchase_id);
+                                                                }
                                                             }
                                                         >
 
@@ -3278,6 +3294,7 @@ pub fn CheckoutPage() -> impl IntoView {
 
                                                                     view! {
                                                                         <div
+                                                                            id=format!("purchase-details-{}", purchase_id.as_str())
                                                                             class="pl-6 pr-6 pb-4 pt-3 space-y-3 animate-in slide-in-from-top-2 duration-300"
                                                                             style="border-top: 1px dashed #e5e7eb;"
                                                                         >
@@ -3303,6 +3320,7 @@ pub fn CheckoutPage() -> impl IntoView {
                                                                     let vendor_label = format!("{}: ", t!("checkout.vendor_label")());
                                                                     view! {
                                                                         <div
+                                                                            id=format!("purchase-details-{}", purchase_id.as_str())
                                                                             class="pl-6 pr-6 pb-4 pt-3 space-y-3 animate-in slide-in-from-top-2 duration-300"
                                                                             style="border-top: 1px dashed #e5e7eb;"
                                                                         >
@@ -3599,6 +3617,14 @@ pub fn CheckoutPage() -> impl IntoView {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn is_activation_key_accepts_enter_and_space_only() {
+        assert!(is_activation_key("Enter"));
+        assert!(is_activation_key(" "));
+        assert!(!is_activation_key("Tab"));
+        assert!(!is_activation_key("a"));
+    }
+
     #[test]
     fn clamp_page_falls_back_to_last_page_when_current_page_is_empty() {
         assert_eq!(clamp_page(2, 20, 10), 1);
