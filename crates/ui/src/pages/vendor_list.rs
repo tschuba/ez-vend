@@ -1403,7 +1403,7 @@ fn VendorCorrectionEditor(
     let locale = use_locale();
     let (desired_payout_input, set_desired_payout_input) = signal(format_decimal_for_input(
         report.total_revenue,
-        locale.get(),
+        locale.get_untracked(),
         2,
     ));
     let (note_input, set_note_input) =
@@ -1464,7 +1464,7 @@ fn VendorCorrectionEditor(
                 >
                     <span>{move || t!("vendor.correction_waive_participation_fee")()}</span>
                     <span class="block text-xs opacity-80">
-                        {format_currency(report.participation_fee, locale.get())}
+                        {move || format_currency(report.participation_fee, locale.get())}
                     </span>
                 </button>
                 <button
@@ -1487,7 +1487,7 @@ fn VendorCorrectionEditor(
                 >
                     <span>{move || t!("vendor.correction_waive_revenue_fee")()}</span>
                     <span class="block text-xs opacity-80">
-                        {format_currency(report.sales_fee, locale.get())}
+                        {move || format_currency(report.sales_fee, locale.get())}
                     </span>
                 </button>
                 <button
@@ -1522,7 +1522,7 @@ fn VendorCorrectionEditor(
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div class="rounded-md bg-gray-50 p-3">
                     <p class="text-xs text-gray-500">{move || t!("vendor.correction_auto_payout")()}</p>
-                    <p class="text-lg font-semibold">{format_currency(report.base_total_revenue, locale.get())}</p>
+                    <p class="text-lg font-semibold">{move || format_currency(report.base_total_revenue, locale.get())}</p>
                 </div>
                 <div class="rounded-md bg-gray-50 p-3">
                     <label class="text-xs text-gray-500">{move || t!("vendor.correction_desired_payout")()}</label>
