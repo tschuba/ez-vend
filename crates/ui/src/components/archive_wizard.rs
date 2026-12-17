@@ -255,7 +255,7 @@ pub fn ArchiveWizard(
             action_bar=view! {
                 <div class="contents">
                     <Button variant=ButtonVariant::Secondary on_click=Box::new(close_modal)>
-                        {t!("common.cancel")()}
+                        {move || t!("common.cancel")()}
                     </Button>
                     {move || match step.get() {
                         ArchiveStep::Review => view! {
@@ -263,7 +263,7 @@ pub fn ArchiveWizard(
                                 disabled=Signal::derive(move || preview.get().is_none() || is_busy.get())
                                 on_click=Box::new(move || set_step.set(ArchiveStep::Export))
                             >
-                                {t!("common.next")()}
+                                {move || t!("common.next")()}
                             </Button>
                         }.into_any(),
                         ArchiveStep::Export => view! {
@@ -284,7 +284,7 @@ pub fn ArchiveWizard(
                             </Button>
                         }.into_any(),
                         ArchiveStep::Done => view! {
-                            <Button on_click=Box::new(move || on_close.with_value(|callback| callback()))>{t!("common.close")()}</Button>
+                            <Button on_click=Box::new(move || on_close.with_value(|callback| callback()))>{move || t!("common.close")()}</Button>
                         }.into_any(),
                     }}
                 </div>

@@ -382,8 +382,8 @@ pub fn BoothReportPage() -> impl IntoView {
     };
 
     let handle_archive_completed = move || {
-        if let Some(b) = booth.get() {
-            if let Some(selected) = selected_booth.get() {
+        if let Some(b) = booth.get_untracked() {
+            if let Some(selected) = selected_booth.get_untracked() {
                 if selected.id == b.id {
                     selected_booth.set(None);
                 }
