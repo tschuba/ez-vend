@@ -357,7 +357,7 @@
     "correction_waive_participation_fee": "Teilnahmegebühr erlassen",
     "correction_waive_revenue_fee": "Umsatzgebühr erlassen",
     "correction_quick_set_zero": "Auszahlung auf 0 setzen",
-    "correction_quick_reset": "Auf automatische Auszahlung zurücksetzen",
+    "correction_quick_reset": "Korrektur zurücksetzen",
     "correction_auto_payout": "Automatische Auszahlung",
     "correction_desired_payout": "Gewünschte Auszahlung",
     "correction_delta": "Korrekturbetrag",
