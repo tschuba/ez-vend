@@ -699,7 +699,7 @@ pub fn BoothReportPage() -> impl IntoView {
                                                             }}
                                                         </p>
                                                         <input
-                                                            class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                            class="w-full min-h-[44px] rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
                                                             id="booth-delete-confirmation"
                                                             name="delete_confirmation"
                                                             aria-label=move || t!("booth.delete_modal.placeholder")()

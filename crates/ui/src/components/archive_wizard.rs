@@ -357,7 +357,7 @@ pub fn ArchiveWizard(
                                 <p>{t!("archive.confirm_with_token")().replace("{token}", &confirmation_token_text)}</p>
                                 <input
                                     node_ref=token_ref
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                    class="w-full min-h-[44px] rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-500"
                                     placeholder=t!("archive.token_placeholder")()
                                     value=move || token_input.get()
                                     on:input=move |ev| set_token_input.set(event_target_value(&ev))
