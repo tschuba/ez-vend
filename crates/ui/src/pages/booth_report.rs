@@ -41,6 +41,15 @@ fn focus_and_select_input(input_ref: &NodeRef<html::Input>) {
     }
 }
 
+/// Navigates unless the owning component was already disposed (e.g. an async task
+/// finishing after the page was left); a disposed handle must not panic.
+fn navigate_if_mounted(
+    navigate: StoredValue<impl Fn(&str, leptos_router::NavigateOptions) + 'static, LocalStorage>,
+    path: &str,
+) {
+    navigate.try_with_value(|navigate| navigate(path, Default::default()));
+}
+
 #[component]
 pub fn BoothReportPage() -> impl IntoView {
     let tr = use_translator();
@@ -48,8 +57,7 @@ pub fn BoothReportPage() -> impl IntoView {
     let selected_booth = use_selected_booth();
     let booth_list_version = crate::selected_booth_context::use_booth_list_version();
     let navigate = StoredValue::new_local(use_navigate());
-    let go_to =
-        move |path: String| navigate.with_value(|navigate| navigate(&path, Default::default()));
+    let go_to = move |path: String| navigate_if_mounted(navigate, &path);
     let toast = use_toast();
     let params = use_params_map();
 
@@ -765,7 +773,29 @@ pub fn BoothReportPage() -> impl IntoView {
 
 #[cfg(test)]
 mod tests {
-    use super::confirmation_token_from_id_str;
+    use super::{confirmation_token_from_id_str, navigate_if_mounted};
+    use leptos::prelude::*;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    #[test]
+    fn navigate_if_mounted_does_not_panic_after_owner_disposed() {
+        let calls = Rc::new(Cell::new(0));
+        let owner = Owner::new();
+        let navigate = owner.with(|| {
+            let calls = calls.clone();
+            StoredValue::new_local(move |_: &str, _: leptos_router::NavigateOptions| {
+                calls.set(calls.get() + 1);
+            })
+        });
+
+        navigate_if_mounted(navigate, "/booths");
+        assert_eq!(calls.get(), 1);
+
+        drop(owner);
+        navigate_if_mounted(navigate, "/booths");
+        assert_eq!(calls.get(), 1);
+    }
 
     #[test]
     fn confirmation_token_uses_last_four_alphanumeric_characters() {
