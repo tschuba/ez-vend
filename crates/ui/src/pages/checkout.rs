@@ -308,7 +308,7 @@ fn confirmation_token_from_purchase(purchase_id: &PurchaseId) -> String {
 }
 
 fn focus_and_select_input(input_ref: &NodeRef<html::Input>) {
-    if let Some(input) = input_ref.get() {
+    if let Some(input) = input_ref.try_get().flatten() {
         let _ = input.focus();
         let _ = input.select();
     }
@@ -932,7 +932,7 @@ pub fn CheckoutPage() -> impl IntoView {
         let tick = register_card_measure_tick.get();
         set_timeout(
             move || {
-                if register_card_measure_tick.get_untracked() == tick {
+                if register_card_measure_tick.try_get_untracked() == Some(tick) {
                     measure_register_card_height();
                 }
             },
@@ -1170,7 +1170,7 @@ pub fn CheckoutPage() -> impl IntoView {
                 let vendor_input_ref = vendor_input_ref.clone();
                 set_timeout(
                     move || {
-                        if let Some(input) = vendor_input_ref.get_untracked() {
+                        if let Some(input) = vendor_input_ref.try_get_untracked().flatten() {
                             let _ = input.focus();
                             let _ = input.select();
                         }
@@ -1261,7 +1261,8 @@ pub fn CheckoutPage() -> impl IntoView {
                         if !diagnostics.is_empty() {
                             set_partial_recovery_count.set(diagnostics.len());
                             let warning_key = (warning_booth_id.clone(), diagnostics.len());
-                            let already_shown = last_partial_recovery_warning.get_untracked();
+                            let already_shown =
+                                last_partial_recovery_warning.try_get_untracked().flatten();
                             if already_shown != Some(warning_key.clone()) {
                                 let message = format_with(
                                     translations,
@@ -1888,12 +1889,16 @@ pub fn CheckoutPage() -> impl IntoView {
                         set_current_page.set(0);
 
                         // Clear input fields explicitly and focus vendor input for next checkout
-                        if let Some(vendor_input) = vendor_input_ref_clone.get_untracked() {
+                        if let Some(vendor_input) =
+                            vendor_input_ref_clone.try_get_untracked().flatten()
+                        {
                             let _ = vendor_input.set_value("");
                             let _ = vendor_input.focus();
                             let _ = vendor_input.select();
                         }
-                        if let Some(amount_input) = amount_input_ref_clone.get_untracked() {
+                        if let Some(amount_input) =
+                            amount_input_ref_clone.try_get_untracked().flatten()
+                        {
                             let _ = amount_input.set_value("");
                         }
 
@@ -3387,7 +3392,7 @@ pub fn CheckoutPage() -> impl IntoView {
             on_close=cancel_delete_purchase.clone()
             title=Signal::derive(move || t!("checkout.delete_modal.title")())
             size=ModalSize::Medium
-            action_bar=
+            action_bar=Box::new(move ||
                 view! {
                     <div class="contents">
                         <Button
@@ -3405,7 +3410,7 @@ pub fn CheckoutPage() -> impl IntoView {
                         </Button>
                     </div>
                 }
-                .into_any()
+                .into_any())
         >
             <Show when=move || pending_deletion.get().purchase_id.is_some()>
                 <div class="space-y-4">

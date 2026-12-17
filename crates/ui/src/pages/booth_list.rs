@@ -94,9 +94,12 @@ pub fn BoothListPage() -> impl IntoView {
     // In-memory groups/products for the booth being created; saved together with it
     let create_draft: RwSignal<Option<ProductDraft>> = RwSignal::new(None);
     // Signals must outlive the type-selection step that creates the draft
-    let page_owner = StoredValue::new_local(Owner::current());
+    let page_owner = StoredValue::new_local(Owner::current().map(|o| o.downgrade()));
     let new_product_draft = move || match page_owner.get_value() {
-        Some(owner) => owner.with(ProductDraft::new),
+        Some(owner) => match owner.upgrade() {
+            Some(o) => o.with(ProductDraft::new),
+            None => ProductDraft::new(),
+        },
         None => ProductDraft::new(),
     };
     let (duplicate_groups, set_duplicate_groups) = signal(Vec::<Vec<Booth>>::new());
@@ -193,7 +196,11 @@ pub fn BoothListPage() -> impl IntoView {
                 }
                 {
                     let mut pgc = std::collections::HashMap::<BoothId, usize>::new();
-                    for booth in booths.get_untracked() {
+                    // The page may have been left while the loads above were pending.
+                    let Some(loaded_booths) = booths.try_get_untracked() else {
+                        return;
+                    };
+                    for booth in loaded_booths {
                         if booth.booth_type == BoothType::DirectSale {
                             let count = state
                                 .product_group_repository
@@ -661,7 +668,7 @@ pub fn BoothListPage() -> impl IntoView {
                         }
                         title=Signal::derive(create_booth_title)
                         size=ModalSize::XLarge
-                        action_bar=
+                        action_bar=Box::new(move ||
                             view! {
                                 <div class="contents">
                                     <Button
@@ -685,7 +692,7 @@ pub fn BoothListPage() -> impl IntoView {
                                     </Show>
                                 </div>
                             }
-                            .into_any()
+                            .into_any())
                     >
                         {move || {
                             if !show_create_modal.get() {

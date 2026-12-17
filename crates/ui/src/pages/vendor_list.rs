@@ -1190,7 +1190,7 @@ pub fn VendorListPage() -> impl IntoView {
             on_close=cancel_vendor_delete.clone()
             title=Signal::derive(move || t!("vendor.delete.modal_title")())
             size=ModalSize::Medium
-            action_bar=
+            action_bar=Box::new(move ||
                 view! {
                     <div class="contents">
                         <Button
@@ -1207,7 +1207,7 @@ pub fn VendorListPage() -> impl IntoView {
                         </Button>
                     </div>
                 }
-                .into_any()
+                .into_any())
         >
             <Show when=move || pending_vendor_deletion.get().is_some()>
                 <div class="space-y-4">

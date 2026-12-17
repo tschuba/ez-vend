@@ -79,7 +79,7 @@ pub fn DropdownMenu(
     ));
 
     let update_menu_position: Rc<dyn Fn()> = Rc::new(move || {
-        if let Some(trigger) = trigger_ref.get() {
+        if let Some(trigger) = trigger_ref.try_get().flatten() {
             let Some(window) = web_sys::window() else {
                 return;
             };

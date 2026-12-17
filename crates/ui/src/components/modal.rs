@@ -62,7 +62,7 @@ pub fn Modal(
     close_on_overlay_click: bool,
     /// Optional actions rendered in a fixed footer
     #[prop(optional)]
-    action_bar: Option<AnyView>,
+    action_bar: Option<Box<dyn FnOnce() -> AnyView>>,
     /// Child content
     children: Children,
 ) -> impl IntoView {
@@ -78,10 +78,16 @@ pub fn Modal(
     let has_header_actions = header_actions.is_some();
     let has_title = title_stored.get_value().is_some();
     let has_action_bar = action_bar.is_some();
+    // Build children and the action bar under a child owner of the caller. Event handlers
+    // capture `Owner::current()`; built directly in the page they would pin the page owner
+    // (portal DOM -> handler -> page owner) and the page would never be disposed.
+    let content_owner = Owner::current().map(|o| o.child()).unwrap_or_default();
+    let action_bar = action_bar.map(|build| content_owner.with(build));
     // Portal requires Fn children, but all of these (children/header_actions/action_bar)
     // are built once and only ever rendered once. Stash each behind a take-once
     // StoredValue so the portal's view closure is Fn even though it only fires once.
-    let children_view = StoredValue::new_local(Some(children()));
+    let children_view = StoredValue::new_local(Some(content_owner.with(children)));
+    let _content_owner_keep = StoredValue::new_local(content_owner);
     let header_actions_view = StoredValue::new_local(Some(header_actions));
     let action_bar_view = StoredValue::new_local(Some(action_bar));
 
@@ -247,7 +253,7 @@ pub fn ConfirmModal(
             on_close=on_close_for_modal
             title=title
             size=ModalSize::Small
-            action_bar=
+            action_bar=Box::new(move ||
                 view! {
                     <div class="contents">
                         <button
@@ -266,7 +272,7 @@ pub fn ConfirmModal(
                         </button>
                     </div>
                 }
-                .into_any()
+                .into_any())
         >
             <div class="space-y-4">
                 <p class="text-gray-700">{move || message.get()}</p>
@@ -352,6 +358,49 @@ mod browser_tests {
             uncaught_errors(),
             0.0,
             "keydown after unmount must not panic on a disposed signal"
+        );
+    }
+
+    fn dialog_count() -> usize {
+        js_sys::eval("document.querySelectorAll('[role=dialog]').length")
+            .unwrap()
+            .as_f64()
+            .unwrap() as usize
+    }
+
+    #[wasm_bindgen_test]
+    async fn modal_portal_is_removed_when_owner_with_click_action_is_disposed() {
+        let baseline = dialog_count();
+        let body = web_sys::window()
+            .unwrap()
+            .document()
+            .unwrap()
+            .body()
+            .unwrap();
+        let mount = leptos::mount::mount_to(body, move || {
+            provide_i18n();
+            let show = RwSignal::new(false);
+            view! {
+                <Modal
+                    show=show
+                    on_close=|| {}
+                    action_bar=Box::new(move || {
+                        view! { <button on:click=move |_| show.set(false)>"x"</button> }.into_any()
+                    })
+                >
+                    <p>"content"</p>
+                </Modal>
+            }
+        });
+        next_tick().await;
+        assert_eq!(dialog_count(), baseline + 1, "modal portal mounted");
+
+        drop(mount);
+        next_tick().await;
+        assert_eq!(
+            dialog_count(),
+            baseline,
+            "portal removed after owner disposal"
         );
     }
 }

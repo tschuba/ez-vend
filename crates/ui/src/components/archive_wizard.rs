@@ -150,7 +150,7 @@ pub fn ArchiveWizard(
                         toast.success(tr.get("archive.export_success"));
                         set_timeout(
                             move || {
-                                if let Some(input) = token_ref.get_untracked() {
+                                if let Some(input) = token_ref.try_get_untracked().flatten() {
                                     let _ = input.focus();
                                     input.select();
                                 }
@@ -207,7 +207,7 @@ pub fn ArchiveWizard(
                         booth_list_version.update(|value| *value += 1);
                         set_step.set(ArchiveStep::Done);
                         toast.success(tr.get("archive.archive_success"));
-                        on_archived.with_value(|callback| callback());
+                        on_archived.try_with_value(|callback| callback());
 
                         // Archiving is always preceded by an export in this wizard,
                         // so the data is in a known-good state. Mark last_backup_at
@@ -252,7 +252,7 @@ pub fn ArchiveWizard(
             on_close=close_modal
             title=step_title
             size=ModalSize::Large
-            action_bar=view! {
+            action_bar=Box::new(move || view! {
                 <div class="contents">
                     <Button variant=ButtonVariant::Secondary on_click=Box::new(close_modal)>
                         {move || t!("common.cancel")()}
@@ -288,7 +288,7 @@ pub fn ArchiveWizard(
                         }.into_any(),
                     }}
                 </div>
-            }.into_any()
+            }.into_any())
         >
             <Show when=move || preview.get().is_some() fallback=move || view! {
                 <div class="flex items-center justify-center py-12">
