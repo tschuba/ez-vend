@@ -85,21 +85,20 @@ pub fn Modal(
     let header_actions_view = StoredValue::new_local(Some(header_actions));
     let action_bar_view = StoredValue::new_local(Some(action_bar));
 
-    // Close on Escape key; listener lives for the component's lifetime, guarded by show check.
-    // ponytail: Effect::<LocalStorage>::new avoids Send+Sync on on_close
-    Effect::<LocalStorage>::new(move |prev: Option<WindowListenerHandle>| {
-        drop(prev);
-        let on_close_esc = on_close.clone();
+    // Close on Escape key, guarded by the show check. Dropping a WindowListenerHandle does
+    // not detach the listener, so remove it explicitly when the component is disposed;
+    // otherwise it outlives the modal and reads a disposed `show` signal on every keydown.
+    let keydown_handle: WindowListenerHandle =
         window_event_listener_untyped("keydown", move |event| {
-            if !show.get_untracked() {
+            if !show.try_get_untracked().unwrap_or(false) {
                 return;
             }
             let event: web_sys::KeyboardEvent = event.unchecked_into();
             if event.key() == "Escape" {
-                on_close_esc();
+                on_close();
             }
-        })
-    });
+        });
+    on_cleanup(move || keydown_handle.remove());
 
     let overlay_click = move |_| {
         if close_on_overlay_click {
@@ -273,5 +272,86 @@ pub fn ConfirmModal(
                 <p class="text-gray-700">{move || message.get()}</p>
             </div>
         </Modal>
+    }
+}
+
+#[cfg(test)]
+mod browser_tests {
+    use super::*;
+    use crate::i18n::provide_i18n;
+    use std::cell::Cell;
+    use std::rc::Rc;
+    use wasm_bindgen_test::*;
+
+    wasm_bindgen_test_configure!(run_in_browser);
+
+    fn press_escape() {
+        js_sys::eval("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))")
+            .unwrap();
+    }
+
+    fn uncaught_errors() -> f64 {
+        js_sys::eval("window.__modal_test_errors || 0")
+            .unwrap()
+            .as_f64()
+            .unwrap()
+    }
+
+    async fn next_tick() {
+        let promise = js_sys::Promise::new(&mut |resolve, _| {
+            web_sys::window()
+                .unwrap()
+                .set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 20)
+                .unwrap();
+        });
+        let _ = wasm_bindgen_futures::JsFuture::from(promise).await;
+    }
+
+    #[wasm_bindgen_test]
+    async fn escape_closes_open_modal_and_listener_is_removed_on_unmount() {
+        // Created outside the mount so it outlives the modal's owner: a leaked listener
+        // would still see `show == true` after unmount and call on_close.
+        let show = RwSignal::new(true);
+        let closes = Rc::new(Cell::new(0u32));
+        let closes_for_modal = Rc::clone(&closes);
+
+        let body = web_sys::window()
+            .unwrap()
+            .document()
+            .unwrap()
+            .body()
+            .unwrap();
+        let mount = leptos::mount::mount_to(body, move || {
+            provide_i18n();
+            let closes = Rc::clone(&closes_for_modal);
+            view! {
+                <Modal show=show on_close=move || closes.set(closes.get() + 1)>
+                    <p>"content"</p>
+                </Modal>
+            }
+        });
+
+        // A panic inside the listener (e.g. reading a disposed signal) is thrown out of
+        // the event dispatch, so count window errors instead of relying on on_close.
+        js_sys::eval(
+            "window.__modal_test_errors = 0; \
+             window.addEventListener('error', () => { window.__modal_test_errors += 1; });",
+        )
+        .unwrap();
+
+        next_tick().await;
+        press_escape();
+        assert_eq!(closes.get(), 1, "Escape closes the mounted modal");
+        assert_eq!(uncaught_errors(), 0.0, "no error while mounted");
+
+        drop(mount);
+        next_tick().await;
+        press_escape();
+        assert_eq!(closes.get(), 1, "no keydown listener left after unmount");
+        assert_eq!(
+            uncaught_errors(),
+            0.0,
+            "keydown after unmount must not panic on a disposed signal"
+        );
     }
 }
