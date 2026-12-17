@@ -370,7 +370,6 @@
       "modal_message": "Are you sure you want to permanently delete vendor {vendor_id}? This action cannot be undone.",
       "modal_confirm": "Delete Vendor",
       "success": "Vendor {vendor_id} deleted",
-      "aftercare": "Only vendors without purchases can be deleted here. Vendor reports stay unchanged.",
       "error": "Failed to delete vendor: {error}"
     },
     "errors": {
