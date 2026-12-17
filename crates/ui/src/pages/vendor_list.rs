@@ -458,7 +458,6 @@ pub fn VendorListPage() -> impl IntoView {
                                 "vendor.delete.success",
                                 HashMap::from([("vendor_id", vendor_id.as_str().to_string())]),
                             ));
-                            toast.info(&tr.get("vendor.delete.aftercare"));
                         }
                         Err(e) => {
                             log::error!("Failed to delete vendor_id {:?}: {:?}", vendor_id, e);

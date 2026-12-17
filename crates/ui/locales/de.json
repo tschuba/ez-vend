@@ -370,7 +370,6 @@
       "modal_message": "Sind Sie sicher, dass Sie den Verkäufer {vendor_id} dauerhaft löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
       "modal_confirm": "Verkäufer löschen",
       "success": "Verkäufer {vendor_id} gelöscht",
-      "aftercare": "Hier können nur Verkäufer ohne Umsätze gelöscht werden. Bestehende Berichte bleiben unverändert.",
       "error": "Verkäufer konnte nicht gelöscht werden: {error}"
     },
     "errors": {
