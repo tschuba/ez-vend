@@ -1506,7 +1506,7 @@ fn VendorCorrectionEditor(
                 <div class="rounded-md bg-gray-50 p-3">
                     <label class="text-xs text-gray-500">{t!("vendor.correction_desired_payout")()}</label>
                     <input
-                        class="mt-1 w-full rounded-md border border-gray-300 px-2 py-1 text-sm"
+                        class="mt-1 w-full min-h-[44px] rounded-md border border-gray-300 px-2 py-1 text-sm"
                         type="text"
                         prop:value=desired_payout_input
                         on:input=move |ev| {
@@ -1527,7 +1527,7 @@ fn VendorCorrectionEditor(
             <div>
                 <label class="text-xs text-gray-500">{t!("vendor.correction_note")()}</label>
                 <textarea
-                    class="mt-1 w-full rounded-md border border-gray-300 px-2 py-1 text-sm"
+                    class="mt-1 w-full min-h-[44px] rounded-md border border-gray-300 px-2 py-1 text-sm"
                     rows="2"
                     prop:value=note_input
                     on:input=move |ev| set_note_input.set(event_target_value(&ev))

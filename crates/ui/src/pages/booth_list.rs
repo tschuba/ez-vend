@@ -496,7 +496,7 @@ pub fn BoothListPage() -> impl IntoView {
                                         type="search"
                                         id="booth-search"
                                         name="booth_search"
-                                        class="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        class="w-full min-h-[44px] rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                         placeholder=t!("common.search_placeholder")()
                                         aria-label=t!("common.search_placeholder")()
                                         prop:value=move || booth_search_query.get()

@@ -1094,7 +1094,7 @@ pub fn BoothForm(
                                             <select
                                                 id="booth-form-vendor-validation-type"
                                                 name="vendor_validation_type"
-                                                class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                class="w-full min-h-[44px] rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                 on:change=move |ev| {
                                                     vendor_validation_type.set(event_target_value(&ev));
                                                     set_vendor_validation_regex_error.set(None);
@@ -1189,7 +1189,7 @@ pub fn BoothForm(
                                         <select
                                             id="booth-form-omission-type"
                                             name="omission_type"
-                                            class="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            class="w-full min-h-[44px] rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                             on:change=move |ev| {
                                                 new_omission_rule_type.set(event_target_value(&ev));
                                                 set_vendor_omission_error.set(None);
